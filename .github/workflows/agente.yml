@@ -1,0 +1,116 @@
+
+name: Agente su richiesta
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+jobs:
+  claude:
+    if: >-
+      contains(github.event.comment.body, '@claude') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'),
+      github.event.comment.author_association)
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Leggi modello del ruolo
+        id: model
+        run: echo "value=$(jq -r '.implementer' .claude/models.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Esegui Implementer tramite OpenRouter
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANTHROPIC_BASE_URL: https://openrouter.ai/api
+          ANTHROPIC_AUTH_TOKEN: ${{ secrets.OPENROUTER_API_KEY }}
+        with:
+          anthropic_api_key: ${{ secrets.OPENROUTER_API_KEY }}
+          show_full_output: false
+          prompt: |
+            Agisci come Implementer del progetto H4H.
+
+            Leggi AGENTS.md e individua l'Issue o la PR associata al commento
+            che ha attivato il workflow.
+
+            Se l'attivazione proviene da un'Issue:
+            - leggi l'Issue e i relativi criteri di accettazione;
+            - verifica il piano del Planner;
+            - leggi la documentazione RAD e SDD pertinente;
+            - leggi i modelli progettuali indicati nell'Issue.
+
+            Se l'attivazione proviene da una PR:
+            - analizza la PR e i relativi commenti;
+            - individua le modifiche richieste;
+            - verifica la coerenza con Issue, piano e documentazione.
+
+            Esegui concretamente le attività di implementazione richieste.
+            Riutilizza il codice esistente quando possibile.
+            Rispetta i modelli progettuali e i requisiti funzionali.
+            Non modificare componenti estranei all'attività.
+
+            Esegui i test pertinenti e correggi gli eventuali errori.
+
+            Se stai lavorando da un'Issue, crea un branch e apri una PR
+            verso main, collegandola all'Issue.
+            Se stai lavorando su una PR esistente, opera sul branch corretto
+            e non creare una PR duplicata.
+
+            Al termine, comunica:
+            - file creati e modificati;
+            - scelte di implementazione e riuso;
+            - test eseguiti e risultati;
+            - eventuali problemi o deviazioni dai modelli.
+
+          claude_args: >-
+            --model ${{ steps.model.outputs.value }}
+            --max-turns 20
+
+      - name: Esegui Implementer tramite OpenRouter (fallback)
+        id: claude_fallback
+        if: failure() && steps.claude.outcome != 'success' && env.OPENROUTER_API_KEY_FALLBACK != ''
+        uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANTHROPIC_BASE_URL: https://openrouter.ai/api
+          ANTHROPIC_AUTH_TOKEN: ${{ secrets.OPENROUTER_API_KEY_FALLBACK }}
+          OPENROUTER_API_KEY_FALLBACK: ${{ secrets.OPENROUTER_API_KEY_FALLBACK }}
+        with:
+          anthropic_api_key: ${{ secrets.OPENROUTER_API_KEY_FALLBACK }}
+          show_full_output: false
+          prompt: |
+            Agisci come Implementer del progetto H4H.
+            Riprendi l'attività richiesta dal commento che ha attivato
+            il workflow. Leggi Issue, piano, documentazione e modelli.
+            Implementa le modifiche richieste, esegui i test e documenta
+            il risultato. Non duplicare eventuali PR già esistenti.
+          claude_args: >-
+            --model ${{ steps.model.outputs.value }}
+            --max-turns 20
+
+      - name: Metriche
+        if: always()
+        uses: ./.github/actions/agent-metrics
+        with:
+          execution-file: ${{ steps.claude_fallback.outputs.execution_file || steps.claude.outputs.execution_file }}
+          role: implementer
+          workflow: agente.yml
+          prompt-id: PRM-05
+          model: ${{ steps.model.outputs.value }}
+          outcome: ${{ steps.claude_fallback.outcome || steps.claude.outcome }}
+          variant: ${{ vars.EXPERIMENT_VARIANT || 'A' }}
+          task-ref: ${{ github.event.issue.number || github.event.pull_request.number }}
+          agentmeter-api-key: ${{ secrets.AGENTMETER_API_KEY }}

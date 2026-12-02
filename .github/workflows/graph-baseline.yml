@@ -1,0 +1,32 @@
+name: Aggiorna baseline Graphify HTML
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'graphify-out/graph.html'
+permissions:
+  contents: write
+jobs:
+  baseline:
+    if: vars.USE_GRAPH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Costruisci grafo e HTML di baseline
+        uses: ./.github/actions/graph-build
+      - name: Pubblica solo graph.html in main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add graphify-out/graph.html
+          if git diff --cached --quiet; then
+            echo "graph.html già aggiornato."
+            exit 0
+          fi
+          git commit -m "chore(graph): aggiorna baseline HTML [skip ci]"
+          git push

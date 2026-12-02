@@ -1,0 +1,37 @@
+name: Costruisci grafo e tracciabilità H4H
+description: >-
+  Costruisce un grafo locale del codice con Graphify, aggiunge i collegamenti documentali
+  @h4h-trace in modo deterministico e genera graph.html. Nessuna chiamata LLM.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      env:
+        GRAPHIFY_BACKEND: none
+      run: |
+        set -euo pipefail
+        pip install --quiet "graphifyy==0.9.120"
+        python3 -I scripts/graphify/test_traceability.py
+        graphify extract . --code-only
+        python3 -I scripts/graphify/traceability.py augment \
+          --root "$GITHUB_WORKSPACE" \
+          --graph "$GITHUB_WORKSPACE/graphify-out/graph.json"
+        graphify export html
+        test -f graphify-out/graph.json
+        test -f graphify-out/graph.html
+        echo "### Grafo Graphify + tracciabilità H4H" >> "$GITHUB_STEP_SUMMARY"
+        sed -n '1,12p' graphify-out/GRAPH_REPORT.md >> "$GITHUB_STEP_SUMMARY" || true
+        python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+        import json
+        from pathlib import Path
+        graph=json.loads(Path('graphify-out/graph.json').read_text())
+        nodes=graph.get('nodes', [])
+        key='links' if isinstance(graph.get('links'), list) else 'edges'
+        edges=graph.get(key, [])
+        print(f"\nNodi di tracciabilità H4H: {sum(1 for n in nodes if str(n.get('id','')).startswith(('h4h:model:','h4h:code:')))}")
+        print(f"Collegamenti modello-codice: {sum(1 for e in edges if e.get('h4h_trace') is True)}")
+        print("Costruzione locale: nessun token LLM.")
+        PY

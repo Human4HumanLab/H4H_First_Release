@@ -1,0 +1,7 @@
+{
+  "name": "h4h-e2e",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": { "cy:run": "cypress run", "cy:open": "cypress open" },
+  "devDependencies": { "cypress": "13.17.0" }
+}

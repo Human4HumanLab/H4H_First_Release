@@ -1,0 +1,21 @@
+# Controllo degli accessi
+# Vale l'ULTIMA regola che corrisponde a un file: i team sono ripetuti su ogni riga.
+# Richiede "Require review from Code Owners" su main (Settings > Branches/Rulesets).
+# Basta l'approvazione di UNO degli owner elencati nella riga.
+
+# Default: tutto il repository
+*                       @Human4HumanLab/DevOps
+
+# Infrastruttura agentica: solo il PM (gli agenti non devono poter cambiare le proprie regole)
+/AGENTS.md              @lucageneroso
+/CLAUDE.md              @lucageneroso
+/.claude/               @lucageneroso
+/.github/               @lucageneroso
+
+# Specifiche: il team le modifica con revisione umana; gli agenti no (vedi spec-guard.yml)
+/docs/rad/              @Human4HumanLab/DevOps @lucageneroso
+/docs/requirements/     @Human4HumanLab/DevOps @lucageneroso
+/docs/modelli/          @Human4HumanLab/DevOps @lucageneroso
+/docs/sdd/              @Human4HumanLab/DevOps @lucageneroso
+/docs/decisions/        @Human4HumanLab/DevOps @lucageneroso
+/docs/registri/         @Human4HumanLab/DevOps @lucageneroso

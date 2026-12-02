@@ -1,0 +1,8 @@
+{
+  "_comment": "Modello Anthropic first-party più economico tra le opzioni non-batch verificate su OpenRouter; scelto per compatibilità con Claude Code.",
+  "planner": "anthropic/claude-haiku-5.5",
+  "implementer": "anthropic/claude-haiku-5.5",
+  "tester": "anthropic/claude-haiku-5.5",
+  "reviewer": "anthropic/claude-haiku-5.5",
+  "general": "anthropic/claude-haiku-5.5"
+}

@@ -1,0 +1,16 @@
+# Graphify AST: solo codice applicativo. I modelli sono letti separatamente
+# dallo script deterministico scripts/graphify/traceability.py.
+.github/
+.claude/
+e2e/
+tests/
+scripts/
+target/
+docs/decisions/
+docs/registri/
+docs/architecture/
+README*
+readme
+pom.xml
+CODEOWNERS
+graphify-out/

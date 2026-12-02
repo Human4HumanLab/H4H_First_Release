@@ -1,0 +1,134 @@
+name: Agente planner
+
+on:
+  issues:
+    types: [labeled]
+
+jobs:
+  piano:
+    if: github.event.label.name == 'fase:piano'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Leggi modello del ruolo
+        id: model
+        run: echo "value=$(jq -r '.planner' .claude/models.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Parametri sperimentali
+        id: exp
+        uses: ./.github/actions/experiment
+        with:
+          role: planner
+          variant: ${{ vars.EXPERIMENT_VARIANT }}
+          use-skills: ${{ vars.USE_SKILLS }}
+          max-budget: ${{ vars.MAX_BUDGET_USD }}
+          tester-isolation: ${{ vars.TESTER_ISOLATION }}
+
+      - name: Prepara Repository Intelligence Layer (Graphify + Repomix)
+        id: repo-intel
+        if: vars.USE_GRAPH == 'true'
+        shell: bash
+        env:
+          GRAPHIFY_BACKEND: none
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet "graphifyy==0.9.120"
+          graphify extract . --code-only
+          python3 -I scripts/graphify/traceability.py augment \
+            --root "$GITHUB_WORKSPACE" \
+            --graph "$GITHUB_WORKSPACE/graphify-out/graph.json"
+          npx --yes repomix --compress --include "src/**,pom.xml,docs/modelli/**,docs/rad/**,docs/requirements/**" --output "$RUNNER_TEMP/repomix-context.xml" || true
+          python3 - <<'PY' > "$RUNNER_TEMP/repo_intel_summary.md"
+          import json
+          from pathlib import Path
+          g = json.loads(Path("graphify-out/graph.json").read_text(encoding="utf-8"))
+          nodes = [n for n in g.get("nodes", []) if isinstance(n, dict)]
+          code_nodes = [n for n in nodes if not str(n.get("id", "")).startswith(("h4h:model:", "h4h:code:"))]
+          model_nodes = [n for n in nodes if str(n.get("id", "")).startswith("h4h:model:")]
+          print("### Repository Intelligence Layer (Graphify + Repomix)")
+          print(f"- Nodi strutturali nel grafo: **{len(code_nodes)}** | Documenti modello indicizzati: **{len(model_nodes)}**")
+          print(f"- Pacchetto contesto compresso Repomix disponibile in: `$RUNNER_TEMP/repomix-context.xml` (usare per ispezione mirata senza rileggere l'intero repo).")
+          if code_nodes:
+              print("- Componenti esistenti rilevati (estratto):")
+              for n in code_nodes[:25]:
+                  src = n.get("source_file", "")
+                  lbl = n.get("label", n.get("id", ""))
+                  print(f"  - `{lbl}` ({src})")
+          PY
+          {
+            echo 'summary<<H4H_REPO_INTEL_EOF'
+            cat "$RUNNER_TEMP/repo_intel_summary.md"
+            echo 'H4H_REPO_INTEL_EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Esegui planner tramite OpenRouter
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANTHROPIC_BASE_URL: https://openrouter.ai/api
+          ANTHROPIC_AUTH_TOKEN: ${{ secrets.OPENROUTER_API_KEY }}
+        with:
+          anthropic_api_key: ${{ secrets.OPENROUTER_API_KEY }}
+          show_full_output: false
+          prompt: |
+            ${{ steps.exp.outputs.prompt_prefix }}Agisci come Planner. Leggi AGENTS.md e l'issue #${{ github.event.issue.number }}.
+            Analizza obiettivo, criteri di accettazione e requisiti.
+            Esegui obbligatoriamente la Repository Analysis & Reuse (verificando classi, servizi, DTO, repository, utility, configurazioni e test già esistenti nel repository) e classifica ogni componente come REUSE, EXTEND, REFACTOR o CREATE con mappa file (read/modify/create).
+            Esegui il Dependency & Conflict Check (dipendenze tecniche e potenziali conflitti su file condivisi con altre issue/PR aperte).
+            Pubblica nell'issue un piano ordinato, con attività, analisi di riuso, rischi,
+            dipendenze/conflitti e verifiche. Non modificare file e non implementare codice.
+            ${{ steps.repo-intel.outputs.summary }}${{ steps.exp.outputs.prompt_suffix }}
+          claude_args: >-
+            --model ${{ steps.model.outputs.value }}
+            --max-turns 20
+            --allowedTools Read Glob Grep
+            "Bash(gh issue view:*)" "Bash(gh issue comment:*)" "Bash(gh issue list:*)" "Bash(gh pr list:*)"
+            ${{ steps.exp.outputs.extra_args }}
+
+      - name: Esegui planner tramite OpenRouter (fallback chiave)
+        id: claude_fallback
+        if: failure() && steps.claude.outcome != 'success' && env.OPENROUTER_API_KEY_FALLBACK != ''
+        uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANTHROPIC_BASE_URL: https://openrouter.ai/api
+          ANTHROPIC_AUTH_TOKEN: ${{ secrets.OPENROUTER_API_KEY_FALLBACK }}
+        with:
+          anthropic_api_key: ${{ secrets.OPENROUTER_API_KEY_FALLBACK }}
+          show_full_output: false
+          prompt: |
+            ${{ steps.exp.outputs.prompt_prefix }}Agisci come Planner. Leggi AGENTS.md e l'issue #${{ github.event.issue.number }}.
+            Analizza obiettivo, criteri di accettazione e requisiti.
+            Esegui obbligatoriamente la Repository Analysis & Reuse (verificando classi, servizi, DTO, repository, utility, configurazioni e test già esistenti nel repository) e classifica ogni componente come REUSE, EXTEND, REFACTOR o CREATE con mappa file (read/modify/create).
+            Esegui il Dependency & Conflict Check (dipendenze tecniche e potenziali conflitti su file condivisi con altre issue/PR aperte).
+            Pubblica nell'issue un piano ordinato, con attività, analisi di riuso, rischi,
+            dipendenze/conflitti e verifiche. Non modificare file e non implementare codice.
+            ${{ steps.repo-intel.outputs.summary }}${{ steps.exp.outputs.prompt_suffix }}
+          claude_args: >-
+            --model ${{ steps.model.outputs.value }}
+            --max-turns 20
+            --allowedTools Read Glob Grep
+            "Bash(gh issue view:*)" "Bash(gh issue comment:*)" "Bash(gh issue list:*)" "Bash(gh pr list:*)"
+            ${{ steps.exp.outputs.extra_args }}
+
+      - name: Metriche
+        if: always()
+        uses: ./.github/actions/agent-metrics
+        with:
+          execution-file: ${{ steps.claude_fallback.outputs.execution_file || steps.claude.outputs.execution_file }}
+          role: planner
+          workflow: piano.yml
+          prompt-id: PRM-01
+          model: ${{ steps.model.outputs.value }}
+          outcome: ${{ steps.claude_fallback.outcome || steps.claude.outcome }}
+          variant: ${{ steps.exp.outputs.variant }}
+          task-ref: issue#${{ github.event.issue.number }}
+          agentmeter-api-key: ${{ secrets.AGENTMETER_API_KEY }}

@@ -1,0 +1,162 @@
+
+name: Agente revisore
+
+on:
+  pull_request:
+    types: [ready_for_review]
+
+jobs:
+  revisione:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Leggi modello del ruolo
+        id: model
+        run: echo "value=$(jq -r '.reviewer' .claude/models.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Parametri sperimentali
+        id: exp
+        uses: ./.github/actions/experiment
+        with:
+          role: reviewer
+          variant: ${{ vars.EXPERIMENT_VARIANT }}
+          use-skills: ${{ vars.USE_SKILLS }}
+          max-budget: ${{ vars.MAX_BUDGET_USD }}
+          tester-isolation: ${{ vars.TESTER_ISOLATION }}
+
+      - name: Costruisci grafo candidato dopo l'implementazione
+        if: vars.USE_GRAPH == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: ./.github/actions/graph-build
+
+      - name: Ricostruisci baseline stabile da main e confronta la tracciabilità
+        id: graph-diff
+        if: vars.USE_GRAPH == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+        shell: bash
+        env:
+          GRAPHIFY_BACKEND: none
+        run: |
+          set -euo pipefail
+          git fetch origin main:refs/remotes/origin/main --depth=1
+          git worktree add --detach "$RUNNER_TEMP/h4h-main" refs/remotes/origin/main
+          (
+            cd "$RUNNER_TEMP/h4h-main"
+            graphify extract . --code-only
+            python3 -I "$GITHUB_WORKSPACE/scripts/graphify/traceability.py" augment \
+              --root "$RUNNER_TEMP/h4h-main" \
+              --graph "$RUNNER_TEMP/h4h-main/graphify-out/graph.json"
+          )
+          python3 -I scripts/graphify/traceability.py compare \
+            --baseline "$RUNNER_TEMP/h4h-main/graphify-out/graph.json" \
+            --candidate "$GITHUB_WORKSPACE/graphify-out/graph.json" \
+            --output "$GITHUB_WORKSPACE/graphify-out/TRACEABILITY_DIFF.md"
+          {
+            echo 'summary<<H4H_TRACEABILITY_EOF'
+            cat graphify-out/TRACEABILITY_DIFF.md
+            echo 'H4H_TRACEABILITY_EOF'
+          } >> "$GITHUB_OUTPUT"
+          cat graphify-out/TRACEABILITY_DIFF.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: anthropics/claude-code-action@v1
+        id: claude
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANTHROPIC_BASE_URL: https://openrouter.ai/api
+          ANTHROPIC_AUTH_TOKEN: ${{ secrets.OPENROUTER_API_KEY }}
+          CLAUDE_CODE_MAX_OUTPUT_TOKENS: "4096"
+        with:
+          anthropic_api_key: ${{ secrets.OPENROUTER_API_KEY }}
+          show_full_output: false
+          prompt: |
+            ${{ steps.exp.outputs.prompt_prefix }}Segui le istruzioni di .claude/agents/revisore.md.
+            Confronta la diff della PR
+            #${{ github.event.pull_request.number }} con i modelli indicati nella PR
+            e con il caso d'uso pertinente. Pubblica un solo commento con l'elenco
+            delle differenze: file, riga, prescrizione del modello e comportamento del codice.
+            Se è disponibile il report deterministico di tracciabilità qui sotto,
+            usalo come supporto per verificare i collegamenti modello-codice; non
+            considerarlo prova di conformità funzionale e non sostituire il confronto
+            diretto fra codice e modelli.
+            ${{ steps.graph-diff.outputs.summary }}
+          claude_args: >-
+            --model ${{ steps.model.outputs.value }}
+            --max-turns 20
+            --allowedTools Read Glob Grep "Bash(gh pr diff:*)"
+            "Bash(gh pr view:*)" "Bash(gh pr comment:*)"
+            ${{ steps.exp.outputs.extra_args }}
+
+      - name: Verifica disponibilità chiave fallback
+        id: fallback_check
+        if: always()
+        shell: bash
+        env:
+          FALLBACK_KEY: ${{ secrets.OPENROUTER_API_KEY_FALLBACK }}
+        run: |
+          if [ -n "$FALLBACK_KEY" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: anthropics/claude-code-action@v1
+        id: claude_fallback
+        if: failure() && steps.claude.outcome != 'success' && steps.fallback_check.outputs.available == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANTHROPIC_BASE_URL: https://openrouter.ai/api
+          ANTHROPIC_AUTH_TOKEN: ${{ secrets.OPENROUTER_API_KEY_FALLBACK }}
+          CLAUDE_CODE_MAX_OUTPUT_TOKENS: "4096"
+        with:
+          anthropic_api_key: ${{ secrets.OPENROUTER_API_KEY_FALLBACK }}
+          show_full_output: false
+          prompt: |
+            ${{ steps.exp.outputs.prompt_prefix }}Segui le istruzioni di .claude/agents/revisore.md.
+            Confronta la diff della PR
+            #${{ github.event.pull_request.number }} con i modelli indicati nella PR
+            e con il caso d'uso pertinente. Pubblica un solo commento con l'elenco
+            delle differenze: file, riga, prescrizione del modello e comportamento del codice.
+            Se è disponibile il report deterministico di tracciabilità qui sotto,
+            usalo come supporto per verificare i collegamenti modello-codice; non
+            considerarlo prova di conformità funzionale e non sostituire il confronto
+            diretto fra codice e modelli.
+            ${{ steps.graph-diff.outputs.summary }}
+          claude_args: >-
+            --model ${{ steps.model.outputs.value }}
+            --max-turns 20
+            --allowedTools Read Glob Grep "Bash(gh pr diff:*)"
+            "Bash(gh pr view:*)" "Bash(gh pr comment:*)"
+            ${{ steps.exp.outputs.extra_args }}
+
+      - name: Carica grafo candidato e report di tracciabilità
+        if: always() && vars.USE_GRAPH == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: graphify-revisione-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            graphify-out/graph.html
+            graphify-out/TRACEABILITY_DIFF.md
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Metriche
+        if: always()
+        uses: ./.github/actions/agent-metrics
+        with:
+          execution-file: ${{ steps.claude_fallback.outputs.execution_file || steps.claude.outputs.execution_file }}
+          role: reviewer
+          workflow: revisione.yml
+          prompt-id: PRM-04
+          model: ${{ steps.model.outputs.value }}
+          outcome: ${{ steps.claude_fallback.outcome || steps.claude.outcome }}
+          variant: ${{ steps.exp.outputs.variant }}
+          task-ref: pr#${{ github.event.pull_request.number }}
+          agentmeter-api-key: ${{ secrets.AGENTMETER_API_KEY }}

@@ -1,0 +1,59 @@
+name: Parametri sperimentali
+description: >-
+  Legge le variabili di repository (Settings > Variables) e restituisce argomenti extra per claude_args e un
+  suffisso del prompt. Con tutte le variabili assenti il comportamento e' quello della baseline del corso.
+inputs:
+  role:
+    description: planner | implementer | tester | reviewer
+    required: true
+  variant: { description: "EXPERIMENT_VARIANT", required: false, default: "" }
+  use-skills: { description: "USE_SKILLS", required: false, default: "" }
+  max-budget: { description: "MAX_BUDGET_USD", required: false, default: "" }
+  tester-isolation: { description: "TESTER_ISOLATION", required: false, default: "" }
+outputs:
+  extra_args:
+    description: Argomenti da accodare a claude_args
+    value: ${{ steps.calc.outputs.extra_args }}
+  prompt_prefix:
+    description: Da anteporre al prompt (invocazione skill di ruolo)
+    value: ${{ steps.calc.outputs.prompt_prefix }}
+  prompt_suffix:
+    description: Da accodare al prompt (istruzioni grafo)
+    value: ${{ steps.calc.outputs.prompt_suffix }}
+  variant:
+    description: Etichetta A/B/C per il registro dei consumi
+    value: ${{ steps.calc.outputs.variant }}
+runs:
+  using: composite
+  steps:
+    - id: calc
+      shell: bash
+      env:
+        ROLE: ${{ inputs.role }}
+        V_VARIANT: ${{ inputs.variant }}
+        V_SKILLS: ${{ inputs.use-skills }}
+        V_BUDGET: ${{ inputs.max-budget }}
+        V_ISOLATION: ${{ inputs.tester-isolation }}
+      run: |
+        args='--disallowedTools WebFetch WebSearch'
+        prefix=''; suffix=''
+        if [ "$V_SKILLS" = "true" ]; then
+          case "$ROLE" in
+            planner) prefix='/h4h-piano ' ;;
+            implementer) prefix='/h4h-implementazione ' ;;
+            tester) prefix='/h4h-test ' ;;
+            reviewer) prefix='/h4h-revisione ' ;;
+          esac
+        else
+          args="$args --disable-slash-commands"
+        fi
+        if [ "$ROLE" = "tester" ] && [ "$V_ISOLATION" = "strict" ]; then
+          args="$args --disallowedTools \"Read(./src/main/**)\""
+        fi
+        if [ -n "$V_BUDGET" ]; then args="$args --max-budget-usd $V_BUDGET"; fi
+        {
+          echo "extra_args=$args"
+          echo "prompt_prefix=$prefix"
+          echo "prompt_suffix=$suffix"
+          echo "variant=${V_VARIANT:-A}"
+        } >> "$GITHUB_OUTPUT"

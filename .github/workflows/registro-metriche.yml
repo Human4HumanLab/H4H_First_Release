@@ -1,0 +1,133 @@
+name: Registro metriche (archivio nel repository)
+
+# Al termine di ogni workflow degli agenti e della CI salva nel ramo `metrics-data`:
+#  - metrics/<run>-<tentativo>/metrics.json  e registro-consumi.csv/.md  (consumi per run)
+#  - runs-index.csv                          (workflow, chi l'ha avviato, ramo, esito, link)
+#  - jacoco/<run>-<tentativo>/               (jacoco.csv e jacoco.xml) e jacoco-history.csv
+#  - sonar-history.csv                       (misure Sonar, se SONAR_TOKEN e SONAR_PROJECT_KEY sono impostati)
+# Non modifica mai il ramo principale e i push con GITHUB_TOKEN non fanno partire altri workflow.
+on:
+  workflow_run:
+    workflows:
+      - Agente planner
+      - Agente implementatore
+      - Agente tester
+      - Agente revisore
+      - Agente su richiesta
+      - Revisione Ponytail (opzionale, non bloccante)
+      - CI
+    types: [completed]
+
+concurrency:
+  group: registro-metriche
+  cancel-in-progress: false
+
+jobs:
+  archivia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+      issues: read
+      pull-requests: read
+    env:
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepara il ramo metrics-data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin metrics-data >/dev/null 2>&1; then
+            git fetch origin metrics-data
+            git worktree add data origin/metrics-data
+            git -C data checkout -B metrics-data
+          else
+            git worktree add --detach data
+            git -C data checkout --orphan metrics-data
+            git -C data rm -rf . >/dev/null 2>&1 || true
+            printf '# Archivio metriche\n\nGenerato dal workflow registro-metriche. Non modificare a mano.\n' > data/README.md
+          fi
+          mkdir -p data/metrics data/jacoco
+
+      - name: Scarica gli artifact della run
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: incoming
+
+      - name: Copia metriche e JaCoCo
+        run: |
+          shopt -s nullglob
+          for d in incoming/metrics-*; do
+            mkdir -p "data/metrics/${RUN_ID}-${ATTEMPT}-$(basename "$d")"
+            cp "$d"/*.json "data/metrics/${RUN_ID}-${ATTEMPT}-$(basename "$d")/"
+          done
+          if [ -d incoming/jacoco-report ]; then
+            mkdir -p "data/jacoco/${RUN_ID}-${ATTEMPT}"
+            cp incoming/jacoco-report/jacoco.csv incoming/jacoco-report/jacoco.xml "data/jacoco/${RUN_ID}-${ATTEMPT}/" 2>/dev/null || true
+          fi
+
+      - name: Collega la run a issue e caso d'uso
+        id: uc
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_EVENT: ${{ github.event.workflow_run.pull_requests[0].number }}
+        run: python3 -I scripts/metrics/risolvi_uc.py --metrics-glob 'incoming/metrics-*/*.json' --pr-event "$PR_EVENT"
+
+      - name: Misure Sonar (se configurato)
+        if: github.event.workflow_run.name == 'CI'
+        continue-on-error: true
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_KEY: ${{ vars.SONAR_PROJECT_KEY }}
+          SONAR_HOST: ${{ vars.SONAR_HOST_URL || 'https://sonarcloud.io' }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          [ -n "$SONAR_TOKEN" ] && [ -n "$SONAR_KEY" ] || { echo "Sonar non configurato: salto."; exit 0; }
+          curl -sf -u "$SONAR_TOKEN:" -G "$SONAR_HOST/api/measures/component" \
+            --data-urlencode "component=$SONAR_KEY" \
+            --data-urlencode "metricKeys=alert_status,coverage,bugs,vulnerabilities,code_smells,security_hotspots,duplicated_lines_density,ncloc" \
+            -o sonar.json || echo "::warning::API Sonar non raggiungibile (ramo $BRANCH): salto."
+
+      - name: Aggiorna registri
+        env:
+          WF: ${{ github.event.workflow_run.name }}
+          EVENT: ${{ github.event.workflow_run.event }}
+          ACTOR: ${{ github.event.workflow_run.triggering_actor.login || github.event.workflow_run.actor.login }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          CONCL: ${{ github.event.workflow_run.conclusion }}
+          URL: ${{ github.event.workflow_run.html_url }}
+          CREATED: ${{ github.event.workflow_run.created_at }}
+        run: |
+          J=""; [ -f "data/jacoco/${RUN_ID}-${ATTEMPT}/jacoco.csv" ] && J="data/jacoco/${RUN_ID}-${ATTEMPT}/jacoco.csv"
+          S=""; [ -f sonar.json ] && S=sonar.json
+          python3 -I scripts/metrics/archivia.py --data data --run-id "$RUN_ID" --attempt "$ATTEMPT" \
+            --workflow "$WF" --event "$EVENT" --actor "$ACTOR" --branch "$BRANCH" --sha "$SHA" \
+            --conclusion "$CONCL" --url "$URL" --created "$CREATED" --jacoco-csv "$J" --sonar-json "$S" \
+            --task-ref "${{ steps.uc.outputs.task_ref }}" --issue "${{ steps.uc.outputs.issue }}" \
+            --pr "${{ steps.uc.outputs.pr }}" --uc "${{ steps.uc.outputs.uc }}"
+          if ls data/metrics/*/*.json >/dev/null 2>&1; then
+            python3 -I scripts/metrics/aggregate.py data/metrics --csv data/registro-consumi.csv > data/registro-consumi.md
+            python3 -I scripts/metrics/aggregate.py data/metrics --per-uc data/runs-index.csv --out-dir data > /dev/null
+          fi
+
+      - name: Salva sul ramo metrics-data
+        working-directory: data
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "Niente da salvare."; exit 0; fi
+          git commit -m "Metriche run ${RUN_ID}-${ATTEMPT} (${{ github.event.workflow_run.name }})"
+          for i in 1 2 3; do
+            git push origin metrics-data && exit 0
+            git pull --rebase origin metrics-data
+          done
+          exit 1

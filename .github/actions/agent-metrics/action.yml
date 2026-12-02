@@ -1,0 +1,45 @@
+name: Metriche agente
+description: >-
+  Estrae token, turni, durata e composizione del contesto dal file di esecuzione di claude-code-action,
+  li scrive nel riepilogo del job e li carica come artifact metrics-<ruolo>-<run>. Invio opzionale ad AgentMeter.
+inputs:
+  execution-file: { description: "Output execution_file dello step agente", required: false, default: "" }
+  role: { description: "planner|implementer|tester|reviewer|general", required: true }
+  workflow: { description: "Nome del workflow", required: true }
+  prompt-id: { description: "ID in docs/registri/registro-prompt.md", required: true }
+  model: { description: "Modello configurato", required: false, default: "" }
+  outcome: { description: "steps.<id>.outcome dello step agente", required: false, default: "" }
+  variant: { description: "Variante A/B/C", required: false, default: "A" }
+  task-ref: { description: "Issue o PR (es. issue#12)", required: false, default: "" }
+  agentmeter-api-key: { description: "Se vuoto AgentMeter e' disattivato", required: false, default: "" }
+runs:
+  using: composite
+  steps:
+    - id: parse
+      shell: bash
+      run: |
+        python3 -I "${{ github.workspace }}/scripts/metrics/parse_execution.py" \
+          --file "${{ inputs.execution-file }}" --out "$RUNNER_TEMP/metrics/metrics.json" \
+          --role "${{ inputs.role }}" --workflow "${{ inputs.workflow }}" --prompt-id "${{ inputs.prompt-id }}" \
+          --model "${{ inputs.model }}" --outcome "${{ inputs.outcome }}" --variant "${{ inputs.variant }}" \
+          --task-ref "${{ inputs.task-ref }}" || echo "::warning::metriche non disponibili"
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: metrics-${{ inputs.role }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/metrics/metrics.json
+        retention-days: 90
+        if-no-files-found: ignore
+    # Opzionale (dipendenza di terzi: approvazione PM, pin a SHA). Invia a un servizio esterno conteggi di token,
+    # costo, durata, stato, issue/PR e modello. Disattivato se manca il secret AGENTMETER_API_KEY.
+    - uses: AgentMeter/agentmeter-action@v1
+      if: inputs.agentmeter-api-key != ''
+      continue-on-error: true
+      with:
+        api_key: ${{ inputs.agentmeter-api-key }}
+        status: ${{ inputs.outcome }}
+        model: ${{ steps.parse.outputs.model_seen || inputs.model }}
+        input_tokens: ${{ steps.parse.outputs.input_tokens }}
+        output_tokens: ${{ steps.parse.outputs.output_tokens }}
+        cache_read_tokens: ${{ steps.parse.outputs.cache_read_tokens }}
+        cache_write_tokens: ${{ steps.parse.outputs.cache_write_tokens }}
