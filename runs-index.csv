@@ -1,2 +1,3 @@
 key,run_id,attempt,created,workflow,event,actor,branch,sha,conclusion,url,task_ref,issue,pr,uc
 46865004257-1,46865004257,1,2026-12-02T10:49:11Z,CI,push,lucageneroso,main,0bd34d25305186074dba49d6df643b94432c1cca,success,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/46865004257,,,,
+46883952791-1,46883952791,1,2026-12-02T12:43:21Z,CI,push,lucageneroso,main,252f3d56e5f4f9812f46250297dd06cca5f1ad4c,success,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/46883952791,,,,
