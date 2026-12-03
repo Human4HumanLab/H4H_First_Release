@@ -3,6 +3,13 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
+  <!-- Spring Boot: da approvare dal PM. Alzare all'ultima 3.5.x disponibile prima del merge. -->
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.5.0</version>
+    <relativePath/>
+  </parent>
   <groupId>it.h4h</groupId>
   <artifactId>h4h</artifactId>
   <version>0.0.1-SNAPSHOT</version>
@@ -10,9 +17,9 @@
     <java.version>17</java.version>
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <junit.version>5.10.2</junit.version>
 
     <!-- Qualita' (AIMP v0.3, sez. 6.5). Dipendenze/plugin da approvare dal PM. -->
+    <!-- Stesso nome della proprieta' di Spring Boot: mantiene la versione gia' approvata. -->
     <mockito.version>5.12.0</mockito.version>
     <jacoco.version>0.8.12</jacoco.version>
     <!-- Soglia minima di copertura di righe (0.00-1.00). 0.00 = solo report, nessun blocco.
@@ -23,14 +30,48 @@
     <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
   </properties>
   <dependencies>
+    <!-- Stack H4H (AGENTS.md): Spring Boot, Thymeleaf, Spring Data JPA. Da approvare dal PM. -->
     <dependency>
-      <groupId>org.junit.jupiter</groupId>
-      <artifactId>junit-jupiter</artifactId>
-      <version>${junit.version}</version>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-thymeleaf</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <!-- Bean Validation: formato e-mail e campi obbligatori (UC-ACC-01). -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+    <!-- Sessione, hash della password, protezione area riservata (UC-ACC-02, REQ-NF-SEC). -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <!-- Database: H2 in memoria per sviluppo e test. DECISIONE PM: il RAD non indica il DB di produzione. -->
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+
+    <!-- Test: JUnit 5 e Mockito arrivano da spring-boot-starter-test (Mockito fissato a ${mockito.version}). -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
       <scope>test</scope>
     </dependency>
-    <!-- Mockito: isola le classi Control dai repository nei test di unita'.
-         Nessun test lo usa finche' non esistono collaboratori da simulare. -->
+    <dependency>
+      <groupId>org.springframework.security</groupId>
+      <artifactId>spring-security-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- Mockito: isola le classi Control dai repository nei test di unita'. -->
     <dependency>
       <groupId>org.mockito</groupId>
       <artifactId>mockito-junit-jupiter</artifactId>
@@ -50,6 +91,11 @@
       </plugins>
     </pluginManagement>
     <plugins>
+      <!-- Richiede una classe @SpringBootApplication: va creata nella stessa PR delle fondamenta. -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
