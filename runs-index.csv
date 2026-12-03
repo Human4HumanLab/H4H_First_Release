@@ -59,3 +59,4 @@ key,run_id,attempt,created,workflow,event,actor,branch,sha,conclusion,url,task_r
 47135075080-1,47135075080,1,2026-12-03T15:09:10Z,CI,push,lucageneroso,main,d74505b9bcf5fbd11519323408888825d715756b,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47135075080,,,,
 47135164171-1,47135164171,1,2026-12-03T15:09:38Z,CI,pull_request,lucageneroso,uc01-registrazione-profilo,737a01507a9f8d4969b49dff3c19b72ef6a611a7,success,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47135164171,,1,3,UC-ACC-01
 47135402078-1,47135402078,1,2026-12-03T15:10:47Z,CI,push,rienzidaniele,main,800fcfb33a2ba65b31bdf24d97008559110a0ec7,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47135402078,,,,
+47135608502-1,47135608502,1,2026-12-03T15:11:49Z,CI,push,rienzidaniele,main,9b76345fa9460668482a32ecf8bb52af0cebb8c1,cancelled,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47135608502,,,,
