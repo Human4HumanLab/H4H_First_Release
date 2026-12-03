@@ -2,7 +2,7 @@
   "_comment": "Assegnazione per ruolo. Planner/Tester: Sonnet 5.5; Implementer: Haiku 5.5 (economico, lavora su piano approvato); Reviewer/Senior: Opus 5.5, modello diverso dall'Implementer. ID da verificare su OpenRouter.",
   "planner": "anthropic/claude-sonnet-5.5",
   "implementer": "anthropic/claude-haiku-5.5",
-  "tester": "anthropic/claude-sonnet-5.5",
+  "tester": "anthropic/claude-haiku-5.5",
   "reviewer": "anthropic/claude-opus-5.5",
   "senior": "anthropic/claude-opus-5.5",
   "general": "anthropic/claude-sonnet-4.6"
