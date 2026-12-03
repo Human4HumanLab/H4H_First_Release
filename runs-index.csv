@@ -86,3 +86,4 @@ key,run_id,attempt,created,workflow,event,actor,branch,sha,conclusion,url,task_r
 47147969323-1,47147969323,1,2026-12-03T16:13:16Z,CI,push,Simone-Unisa,main,4581fc805b059837c3f3b6085b66b9d36ada8af6,cancelled,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47147969323,,,,
 47148114569-1,47148114569,1,2026-12-03T16:14:00Z,CI,push,Kouros081,main,f9007be51999714ee7a0fb807f9ce3c7ae984d11,cancelled,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47148114569,,,,
 47148180380-1,47148180380,1,2026-12-03T16:14:20Z,CI,push,Simone-Unisa,main,d99c739b0aa90f8fcd770eaaeb20c3271e6318fe,cancelled,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47148180380,,,,
+47148192477-1,47148192477,1,2026-12-03T16:14:24Z,CI,push,Kouros081,main,a094260d2e17224278a09c75e22f652b1480886d,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47148192477,,,,
