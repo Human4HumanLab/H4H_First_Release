@@ -23,3 +23,4 @@ key,run_id,attempt,created,workflow,event,actor,branch,sha,conclusion,url,task_r
 47116266637-1,47116266637,1,2026-12-03T13:29:40Z,Agente planner,issues,lucageneroso,main,389a8399f8151d9ebe78d0d22b6efe0bb18803fa,success,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47116266637,issue#1,1,,UC-ACC-01
 47116721726-1,47116721726,1,2026-12-03T13:32:10Z,CI,push,Simone-Unisa,main,1ee9b4438b24dd12bc480d3db0df347d385be333,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47116721726,,,,
 47117553275-1,47117553275,1,2026-12-03T13:36:56Z,CI,push,rienzidaniele,main,bd20e78bfe771fa61b5ce5f97bcd1bd552f2f4d3,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47117553275,,,,
+47118365165-1,47118365165,1,2026-12-03T13:41:34Z,Agente planner,issues,lucageneroso,main,3ac083af5f71fad06cf0e658f19889f0dae17975,skipped,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47118365165,,,,
