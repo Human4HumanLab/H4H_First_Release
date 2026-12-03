@@ -51,14 +51,9 @@ public final class GestoreSessione {
      * @throws IllegalStateException se non c'è una richiesta HTTP attiva
      */
     public void avviaSessione(Utente utente, boolean persistente) {
-        ServletRequestAttributes attributi = richiestaCorrente();
-        if (attributi == null) {
-            throw new IllegalStateException("Nessuna richiesta HTTP attiva per avviare la sessione");
-        }
-        HttpSession sessione = attributi.getRequest().getSession(true);
-        sessione.setAttribute(ATTRIBUTO_UTENTE, utente);
-        sessione.setMaxInactiveInterval(persistente ? DURATA_PERSISTENTE_SECONDI : DURATA_STANDARD_SECONDI);
-        attributi.getRequest().changeSessionId();
+        avviaSessione(utente);
+        richiestaCorrente().getRequest().getSession(false)
+                .setMaxInactiveInterval(persistente ? DURATA_PERSISTENTE_SECONDI : DURATA_STANDARD_SECONDI);
     }
 
     /**
