@@ -8,3 +8,4 @@ key,run_id,attempt,created,workflow,event,actor,branch,sha,conclusion,url,task_r
 47088248552-1,47088248552,1,2026-12-03T10:39:35Z,CI,push,lucageneroso,main,130a2ff521df902f1e84853d6a2c7f7be6457f80,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47088248552,,,,
 47088358421-1,47088358421,1,2026-12-03T10:40:15Z,CI,push,lucageneroso,main,35f424ad708d5764cde4dd23ec5bd495ab6f9f96,cancelled,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47088358421,,,,
 47088403332-1,47088403332,1,2026-12-03T10:40:31Z,CI,push,lucageneroso,main,335fec69199824e0a32d7ae23daa1ce8def792a6,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47088403332,,,,
+47088520449-1,47088520449,1,2026-12-03T10:41:14Z,CI,push,lucageneroso,main,7711d0aa5df81bb347bf6067d489a7add560809d,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47088520449,,,,
