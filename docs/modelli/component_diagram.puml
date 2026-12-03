@@ -1,0 +1,109 @@
+@startuml ComponentDiagram
+' Component diagram H4H - three-tier. Un componente = un file.
+' Aggiornamento UC-ACC-02: LoginController, risultati ed errori login.
+skinparam shadowing false
+skinparam ArrowColor Black
+skinparam linetype ortho
+skinparam nodesep 10
+skinparam ranksep 45
+skinparam component { BorderColor Black }
+skinparam label { FontStyle bold }
+skinparam rectangle<<colonna>> {
+  BorderColor transparent
+  BackgroundColor transparent
+}
+hide stereotype
+
+label "Interface layer" as L1
+label "Application logic layer" as L2
+label "Storage layer" as L3
+
+rectangle " " as CADM <<colonna>> {
+  component PannelloAdmin #EADCF4
+}
+rectangle " " as CCON <<colonna>> {
+  component Pubblicazione #E2F0D9
+  component GestoreContenuti #E2F0D9
+  component Commento #E2F0D9
+  component Bozza #E2F0D9
+  component Immagine #E2F0D9
+  component Post #E2F0D9
+  component BozzaRepository #E2F0D9
+  component PostRepository #E2F0D9
+}
+rectangle " " as CUTE <<colonna>> {
+  component Impostazioni #DAE3F3
+  component Accesso #DAE3F3
+  component LoginController #DAE3F3
+  component GestoreUtenti #DAE3F3
+  component EsitoLogin #DAE3F3
+  component LoginException #DAE3F3
+  component MotivoLogin #DAE3F3
+  component ImpostazioniUtente #DAE3F3
+  component Utente #DAE3F3
+  component UtenteRepository #DAE3F3
+}
+rectangle " " as CREL <<colonna>> {
+  component Home #FFF2CC
+  component SchedaProfilo #FFF2CC
+  component ListaUtenti #FFF2CC
+  component GestoreRelazioni #FFF2CC
+  component RelazioneUtente #FFF2CC
+  component RelazioneRepository #FFF2CC
+}
+rectangle " " as CBEN <<colonna>> {
+  component GestoreUtilizzo #FCE4D6
+  component UtilizzoGiornaliero #FCE4D6
+}
+
+' Dipendenze applicative
+GestoreUtenti ....> UtenteRepository : findByImpostazioni_Email
+GestoreUtenti ..> ImpostazioniUtente : verifica hash / stato bannato
+GestoreUtenti ..> Utente
+GestoreUtenti ..> EsitoLogin : risultato
+GestoreUtenti ..> LoginException : errore
+LoginException ..> MotivoLogin
+UtenteRepository ..> Utente
+LoginController ...> GestoreUtenti
+LoginController ..> EsitoLogin
+LoginController ...> GestoreSessione : avviaSessione dopo esito positivo
+GestoreContenuti ....> BozzaRepository
+GestoreUtilizzo ....> UtenteRepository
+SchedaProfilo ...> GestoreContenuti
+Impostazioni ...> GestoreUtenti
+Home ...> GestoreUtenti
+Pubblicazione ...> GestoreContenuti
+Home ...> GestoreContenuti
+PannelloAdmin ...> GestoreContenuti
+PannelloAdmin ...> GestoreUtenti
+GestoreRelazioni ..> RelazioneUtente
+SchedaProfilo ...> GestoreUtenti
+ListaUtenti ...> GestoreRelazioni
+GestoreContenuti ..> Commento
+GestoreContenuti ..> Bozza
+GestoreContenuti ....> PostRepository
+GestoreContenuti ..> Post
+GestoreRelazioni ....> RelazioneRepository
+SchedaProfilo ...> GestoreRelazioni
+Accesso ...> LoginController
+Accesso ...> LoginController
+GestoreContenuti ..> Immagine
+GestoreUtilizzo ..> UtilizzoGiornaliero
+
+' GestoreSessione e' rappresentato nel pattern Singleton.
+component GestoreSessione #DAE3F3
+GestoreSessione -[hidden]down- CUTE
+
+ListaUtenti -[hidden]right- L1
+GestoreUtilizzo -[hidden]right- L2
+RelazioneRepository -[hidden]right- L3
+
+legend right
+|<#DAE3F3> Utenti / accesso |
+|<#FFF2CC> Relazioni |
+|<#E2F0D9> Contenuti |
+|<#FCE4D6> Benessere digitale |
+|<#EADCF4> Amministrazione |
+endlegend
+@enduml
+\n
