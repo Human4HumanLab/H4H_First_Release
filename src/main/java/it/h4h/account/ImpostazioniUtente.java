@@ -12,8 +12,9 @@ import jakarta.persistence.Table;
 /**
  * Dati privati dell'utente: e-mail, password (hash) e ruolo. Parte in composizione 1-1 di {@link Utente}.
  * La password memorizzata è sempre l'hash calcolato da {@link GestoreUtenti}; non è mai esposta da toString.
+ * Il flag {@code bannato} è impostato dall'Admin (fuori ambito di UC-ACC-02); il login ne legge solo il valore.
  *
- * @h4h-trace UC-ACC-01
+ * @h4h-trace UC-ACC-01 UC-ACC-02 REQ-F-ACC-02
  */
 @Entity
 @Table(name = "impostazioni_utente")
@@ -32,6 +33,10 @@ public class ImpostazioniUtente {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Ruolo ruolo = Ruolo.UTENTE;
+
+    // Default false anche per le righe già presenti (ADD COLUMN su database esistenti).
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean bannato = false;
 
     protected ImpostazioniUtente() {
         // richiesto da JPA
@@ -56,5 +61,9 @@ public class ImpostazioniUtente {
 
     public Ruolo getRuolo() {
         return ruolo;
+    }
+
+    public boolean isBannato() {
+        return bannato;
     }
 }

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Accesso - H4H</title>
+</head>
+<body>
+<h1>Accedi</h1>
+
+<p th:if="${messaggioErrore != null}" th:text="${messaggioErrore}">Errore di accesso</p>
+
+<form th:object="${form}" th:action="@{/login}" method="post">
+    <div>
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" th:value="*{email}">
+    </div>
+    <div>
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password">
+    </div>
+    <div>
+        <label for="mantieniAccesso">Mantieni accesso</label>
+        <input type="checkbox" id="mantieniAccesso" name="mantieniAccesso" value="true">
+    </div>
+    <div>
+        <button type="submit">Accedi</button>
+        <a th:href="@{/}">Annulla</a>
+    </div>
+</form>
+</body>
+</html>
