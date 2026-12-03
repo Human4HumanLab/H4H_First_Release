@@ -1,2 +1,3 @@
 ts,run_id,workflow,role,prompt_id,variant,task_ref,model_configured,model_seen,outcome,result_subtype,turns,duration_ms,input_tokens,output_tokens,cache_read_tokens,cache_write_tokens,input_total_tokens,cache_hit_ratio,first_turn_input_tokens,tool_result_share_of_final_context,tools_available,mcp_tools,cost_usd_estimated
 2026-12-03T13:27:28Z,47115774250,piano.yml,planner,PRM-01,A,issue#1,anthropic/claude-sonnet-5.5,,skipped,,,,,,,,,,,,,,
+2026-12-03T13:31:47Z,47116266637,piano.yml,planner,PRM-01,A,issue#1,anthropic/claude-sonnet-5.5,anthropic/claude-sonnet-5.5,skipped,success,14,92769,24,13917,445175,57088,502287,0.886,23967,0.182,24,0,0.3264555
