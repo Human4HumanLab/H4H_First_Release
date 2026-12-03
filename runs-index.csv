@@ -79,3 +79,4 @@ key,run_id,attempt,created,workflow,event,actor,branch,sha,conclusion,url,task_r
 47144372885-1,47144372885,1,2026-12-03T15:55:20Z,Agente planner,issues,adapolito11-creator,main,e10e0b4b551b1a23e1dbf4f0c8df545acf52e15b,success,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47144372885,issue#4,4,,UC-ACC-02
 47145726436-1,47145726436,1,2026-12-03T16:02:04Z,CI,push,Kouros081,main,dd3dcda3bfdd1090c678e6e1316db33e728fb0dd,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47145726436,,,,
 47146036736-1,47146036736,1,2026-12-03T16:03:36Z,CI,push,Kouros081,main,23b15a545a5262c509567f3d2671c68e782fcce4,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47146036736,,,,
+47146665783-1,47146665783,1,2026-12-03T16:06:42Z,CI,push,Kouros081,main,3529c58180d2314dc4d92077c68ef9341ef7bce5,cancelled,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47146665783,,,,
