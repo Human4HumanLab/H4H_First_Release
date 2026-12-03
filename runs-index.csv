@@ -43,3 +43,4 @@ key,run_id,attempt,created,workflow,event,actor,branch,sha,conclusion,url,task_r
 47125044059-1,47125044059,1,2026-12-03T14:17:49Z,CI,push,adapolito11-creator,main,758d6cbd97a63c4090c1d7d88898fdb344ee3759,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47125044059,,,,
 47125719063-1,47125719063,1,2026-12-03T14:21:23Z,Agente planner,issues,lucageneroso,main,758d6cbd97a63c4090c1d7d88898fdb344ee3759,skipped,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47125719063,,,,
 47125719070-1,47125719070,1,2026-12-03T14:21:23Z,Agente implementatore,issues,lucageneroso,main,758d6cbd97a63c4090c1d7d88898fdb344ee3759,skipped,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47125719070,,,,
+47127424253-1,47127424253,1,2026-12-03T14:30:21Z,Agente su richiesta,issue_comment,Maik-13,main,758d6cbd97a63c4090c1d7d88898fdb344ee3759,skipped,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47127424253,,,,
