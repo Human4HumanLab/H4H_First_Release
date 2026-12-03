@@ -37,6 +37,7 @@ public final class GestoreSessione {
             throw new IllegalStateException("Nessuna richiesta HTTP attiva per avviare la sessione");
         }
         attributi.getRequest().getSession(true).setAttribute(ATTRIBUTO_UTENTE, utente);
+        attributi.getRequest().changeSessionId();
     }
 
     /**
