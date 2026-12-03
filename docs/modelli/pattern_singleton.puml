@@ -1,0 +1,42 @@
+@startuml PatternSingleton
+' Singleton pattern, gestione centralizzata della sessione — DPD §2.5
+' UC-ACC-02: LoginController avvia la sessione solo dopo autentica riuscita.
+skinparam shadowing false
+skinparam ArrowColor Black
+skinparam class {
+  BackgroundColor #DAE3F3
+  BorderColor Black
+}
+hide circle
+hide empty members
+skinparam classAttributeIconSize 0
+
+class LoginController
+class GestoreUtilizzo
+class PannelloAdmin
+class GestoreSessione {
+  - {static} istanza : GestoreSessione
+  - utenteCorrente : Utente
+  - limiteGiornaliero : int
+  - GestoreSessione()
+  + {static} getInstance() : GestoreSessione
+  + getUtenteCorrente() : Utente
+  + setUtenteCorrente(utente : Utente)
+  + getLimiteGiornaliero() : int
+  + setLimiteGiornaliero(limite : int)
+  + distruggiSessione()
+  + avviaSessione(utente : Utente, persistente : boolean)
+}
+
+LoginController ..> GestoreSessione : avvia dopo EsitoLogin
+GestoreUtilizzo ..> GestoreSessione
+PannelloAdmin ..> GestoreSessione
+GestoreSessione --> GestoreSessione : - istanza
+
+note right of LoginController
+  Chiama GestoreUtenti.autentica.
+  In caso di successo usa EsitoLogin.getUtente()
+  e isPersistente() per avviare la sessione.
+  In caso di LoginException non avvia sessioni.
+end note
+@enduml

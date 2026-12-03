@@ -1,0 +1,96 @@
+@startuml PackageDiagram
+' Package diagram — aggiornato per UC-ACC-02
+' I package sono sottosistemi logici; i package Java concreti seguono
+' la struttura dei sorgenti e devono restare coerenti con essa.
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 70
+skinparam ranksep 60
+skinparam ArrowColor Black
+skinparam package {
+  BackgroundColor #DAE3F3
+  BorderColor Black
+}
+
+package "Interfaccia accesso" as UIACCE {
+  [LoginController]
+  [FormLogin]
+  [RegistrazioneController]
+  [FormRegistrazione]
+}
+package "Interfaccia account" as UIACC {
+}
+package "Interfaccia admin" as UIADM {
+}
+package "Interfaccia home" as UIHOME {
+  [HomeController]
+}
+package "Benessere digitale" as BEN {
+}
+package "Relazioni" as REL {
+}
+package "Amministrazione" as ADM {
+}
+package "Account" as ACC {
+  [GestoreUtenti]
+  [Utente]
+  [ImpostazioniUtente]
+  [EsitoLogin]
+  [LoginException]
+  [MotivoLogin]
+}
+package "Notifiche" as NOT {
+}
+package "Contenuti" as CON {
+}
+package "Storage" as STO {
+  [UtenteRepository]
+}
+package "Database" as DB {
+}
+
+' Interfaccia -> logica
+UIACCE ..> ACC : autentica / registra
+UIHOME ..> ACC : dati utente
+UIHOME ..> REL
+UIACC ..> REL
+UIACC ..> CON
+UIACC ..> BEN
+UIADM ..> ADM
+
+' Logica -> logica
+REL ..> CON
+REL ..> ACC
+ADM ..> CON
+ADM ..> ACC
+CON ..> ACC
+CON ..> NOT
+BEN ..> ACC
+BEN ..> NOT
+NOT ..> ACC
+
+' Persistenza
+ACC ..> STO : accesso ai dati utente
+CON ..> STO
+REL ..> STO
+BEN ..> STO
+STO ..> DB
+
+note right of ACC
+  UC-ACC-02:
+  GestoreUtenti.autentica restituisce EsitoLogin
+  oppure solleva LoginException con MotivoLogin.
+  Non avvia direttamente la sessione.
+end note
+
+' Layout
+UIACCE -[hidden]right- UIACC
+UIACC -[hidden]right- UIADM
+UIADM -[hidden]right- UIHOME
+ADM -[hidden]right- CON
+CON -[hidden]right- REL
+BEN -[hidden]right- NOT
+NOT -[hidden]right- ACC
+ADM -[hidden]down- BEN
+ACC -[hidden]down- STO
+@enduml

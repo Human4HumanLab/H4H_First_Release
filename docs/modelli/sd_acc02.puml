@@ -1,0 +1,68 @@
+@startuml SD_ACC_02
+' Sequence diagram UC-ACC-02: Login utente per accesso
+' Responsabilita': GestoreUtenti autentica; LoginController gestisce sessione/UI.
+skinparam shadowing false
+skinparam ArrowColor Black
+skinparam sequence {
+  ParticipantBackgroundColor #DAE3F3
+  ParticipantBorderColor Black
+  ActorBackgroundColor White
+  ActorBorderColor Black
+  LifeLineBorderColor Black
+  LifeLineBackgroundColor #DAE3F3
+}
+hide footbox
+
+actor Guest
+participant "FormLogin" as FL
+participant "LoginController" as LC
+participant "GestoreUtenti" as GU
+participant "UtenteRepository" as UR
+database "Database" as DB
+participant "GestoreSessione" as GS
+
+Guest -> FL : inserisciCredenziali(email, password, mantieniAccesso)
+FL -> LC : login(email, password, mantieniAccesso)
+activate LC
+LC -> GU : autentica(email, password, mantieniAccesso)
+activate GU
+
+alt campi vuoti o email non valida
+  GU -->> LC : LoginException(EMAIL o PASSWORD)
+else email valida
+  GU -> UR : findByImpostazioni_Email(emailNormalizzata)
+  activate UR
+  UR -> DB : cerca utente per email
+  DB -->> UR : Utente / assente
+  UR -->> GU : Optional<Utente>
+  deactivate UR
+  alt utente assente o password non corrispondente
+    GU -->> LC : LoginException(CREDENZIALI)
+  else password corrispondente
+    alt account bannato
+      GU -->> LC : LoginException(BANNATO)
+    else account attivo
+      GU -->> LC : EsitoLogin(utente, mantieniAccesso)
+      deactivate GU
+      LC -> GS : avviaSessione(esito.getUtente(), esito.isPersistente())
+      activate GS
+      GS -->> LC : sessione avviata
+      deactivate GS
+      LC -->> FL : redirect /home
+      FL -->> Guest : pagina Home
+    end
+  end
+end
+
+opt errore di autenticazione
+  LC -->> FL : mostra messaggio di errore
+  FL -->> Guest : form login con errore
+end
+
+deactivate LC
+
+note over GU,GS
+  GestoreUtenti.autentica non invoca GestoreSessione.
+  Nessuna sessione viene avviata prima dell'EsitoLogin positivo.
+end note
+@enduml
