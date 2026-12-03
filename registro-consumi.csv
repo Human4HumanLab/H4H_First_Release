@@ -12,3 +12,4 @@ ts,run_id,workflow,role,prompt_id,variant,task_ref,model_configured,model_seen,o
 2026-12-03T16:28:05Z,47150727786,implementa.yml,implementer,PRM-02,A,issue#4,anthropic/claude-haiku-5.5,anthropic/claude-haiku-5.5,success,success,9,26024,10,5298,152565,17618,170193,0.896,24867,0.174,24,0,0.006377900000000001
 2026-12-03T16:33:39Z,47151749975,implementa.yml,implementer,PRM-02,A,issue#4,anthropic/claude-haiku-5.5,anthropic/claude-haiku-5.5,success,success,19,43346,14,9366,258690,32853,291557,0.887,24867,0.222,24,0,0.011377925
 2026-12-03T16:42:23Z,47153544344,implementa.yml,implementer,PRM-02,A,issue#4,anthropic/claude-haiku-5.5,anthropic/claude-haiku-5.5,success,success,13,35944,12,7106,177373,59191,236576,0.75,24854,0.263,24,0,0.012726805
+2026-12-03T16:43:43Z,47153615993,implementa.yml,implementer,PRM-02,A,issue#4,anthropic/claude-haiku-5.5,anthropic/claude-haiku-5.5,success,success,21,47566,18,10054,354985,32834,387837,0.915,24854,0.224,24,0,0.0126829
