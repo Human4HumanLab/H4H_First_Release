@@ -109,6 +109,7 @@ public class GestoreUtenti {
 
     private static boolean passwordConforme(String password) {
         return password.length() >= LUNGHEZZA_MINIMA_PASSWORD
+                && password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length <= 72
                 && MAIUSCOLA.matcher(password).find()
                 && NUMERO.matcher(password).find()
                 && SIMBOLO.matcher(password).find();
