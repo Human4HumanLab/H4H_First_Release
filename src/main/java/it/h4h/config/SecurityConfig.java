@@ -32,7 +32,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/registrazione").permitAll()
+                .requestMatchers("/registrazione", "/error").permitAll()
                 .anyRequest().denyAll());
         return http.build();
     }
