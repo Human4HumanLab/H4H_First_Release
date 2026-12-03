@@ -2,7 +2,7 @@
 
 ## 1. Test Items
 
-La presente sezione descrive gli elementi sottoposti a test, le dipendenze, i requisiti ambientali (inclusi *stub* e *driver*) e le procedure speciali per il caso d'uso **UC-CON-01: Pubblicazione post** (comprensivo del flusso di errore `3b` definito nel RAD), in coerenza con il requisito funzionale `REQ-F-CON-01` (priorità Alta) e i requisiti non funzionali `REQ-NF-USA-02` (priorità Alta, WCAG 2.2 AA), `REQ-NF-USA-07` e `REQ-NF-PER-01`.
+La presente sezione descrive gli elementi sottoposti a test, le dipendenze, i requisiti ambientali (inclusi *stub* e *driver*) e le procedure speciali per il caso d'uso **UC-CON-01: Pubblicazione post** (comprensivo del flusso di errore `3b` definito nel RAD), in coerenza con il requisito funzionale `REQ-F-CON-01` (priorità Alta) e i requisiti non funzionali `REQ-NF-USA-02` (priorità Alta, WCAG 2.2 AA), `REQ-NF-USA-07`.
 
 ### Test items
 In conformità alla suddivisione architetturale in **package** definita nel diagramma dei package di progetto, il test verifica i seguenti package e la loro collaborazione:
@@ -27,10 +27,9 @@ In coerenza con la pianificazione in fasi del Test Plan (**Fase 2** e **Fase 3**
 
 ### Special procedural requirements
 - **Isolamento e ripristino dello stato:** al termine di ciascun caso di test, il driver ripristina lo stato iniziale del database, evitando interferenze tra prove successive.
-- **Verifica trasversale dei requisiti non funzionali (RAD):** fermo restando che nei *Trade-Off* dell'SDD le prestazioni (`DG-7`) sono subordinate a privacy e sicurezza (`DG-2`, `DG-3`), durante la sessione di test si verifica trasversalmente che:
+- **Verifica trasversale dei requisiti non funzionali (RAD):**
   1. i file non supportati siano bloccati (`REQ-NF-USA-07`);
   2. interfaccia e messaggi siano accessibili secondo WCAG 2.2 AA (`REQ-NF-USA-02`);
-  3. i tempi di risposta risultino compatibili con la soglia di 2 secondi al 95° percentile (`REQ-NF-PER-01`).
 
 ---
 
