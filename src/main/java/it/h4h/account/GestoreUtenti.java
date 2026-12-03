@@ -1,0 +1,116 @@
+package it.h4h.account;
+
+import it.h4h.accesso.FormRegistrazione;
+import it.h4h.storage.UtenteRepository;
+import java.util.regex.Pattern;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Control della registrazione (UC-ACC-01): validazione dei dati, univocità di e-mail e nickname,
+ * hash della password, creazione del profilo e avvio della sessione.
+ * La password non viene mai scritta nei log né inclusa nei messaggi.
+ *
+ * @h4h-trace UC-ACC-01 SD_ACC_01
+ */
+@Service
+public class GestoreUtenti {
+
+    static final String CAMPO_OBBLIGATORIO = "Campo obbligatorio";
+    static final String EMAIL_NON_VALIDA = "Formato e-mail non valido";
+    static final String PASSWORD_NON_CONFORME =
+            "La password deve contenere almeno 8 caratteri, una lettera maiuscola, un numero e un simbolo speciale";
+    static final String CREDENZIALI_GIA_IN_USO = "Credenziali già in uso";
+    static final String NICKNAME_GIA_IN_USO = "Nickname già in uso";
+
+    static final int LUNGHEZZA_MINIMA_PASSWORD = 8;
+
+    // Regole concordate con il PM (issue #1, risposte 1-2 e 3).
+    private static final Pattern EMAIL =
+            Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+    private static final Pattern MAIUSCOLA = Pattern.compile("\\p{Lu}");
+    private static final Pattern NUMERO = Pattern.compile("[0-9]");
+    private static final Pattern SIMBOLO = Pattern.compile("[^a-zA-Z0-9\\s]");
+
+    private final UtenteRepository utenteRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public GestoreUtenti(UtenteRepository utenteRepository, PasswordEncoder passwordEncoder) {
+        this.utenteRepository = utenteRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    /**
+     * Registra un nuovo profilo. In caso di errore popola i messaggi per campo in {@code form}.
+     *
+     * @param form dati del modulo di registrazione
+     * @return esito della registrazione
+     */
+    @Transactional
+    public EsitoRegistrazione registra(FormRegistrazione form) {
+        String nickname = form.getNickname().trim();
+        String nome = form.getNome().trim();
+        String cognome = form.getCognome().trim();
+        String email = form.getEmail().trim();
+        String password = form.getPassword();
+
+        validaTesto(form, "nickname", nickname);
+        validaTesto(form, "nome", nome);
+        validaTesto(form, "cognome", cognome);
+        validaEmail(form, email);
+        validaPassword(form, password);
+        if (!form.getErrori().isEmpty()) {
+            return EsitoRegistrazione.ERRORE_VALIDAZIONE;
+        }
+
+        boolean emailEsistente = utenteRepository.existsByImpostazioni_Email(email);
+        if (emailEsistente) {
+            form.aggiungiErrore("email", CREDENZIALI_GIA_IN_USO);
+        }
+        if (utenteRepository.existsByNickname(nickname)) {
+            form.aggiungiErrore("nickname", NICKNAME_GIA_IN_USO);
+        }
+        if (emailEsistente) {
+            return EsitoRegistrazione.ERRORE_EMAIL_ESISTENTE;
+        }
+        if (!form.getErrori().isEmpty()) {
+            return EsitoRegistrazione.ERRORE_NICKNAME_ESISTENTE;
+        }
+
+        ImpostazioniUtente impostazioni = new ImpostazioniUtente(email, passwordEncoder.encode(password));
+        Utente utente = new Utente(nickname, nome, cognome, impostazioni);
+        utenteRepository.save(utente);
+        GestoreSessione.getInstance().avviaSessione(utente);
+        return EsitoRegistrazione.ESITO_POSITIVO;
+    }
+
+    private static void validaTesto(FormRegistrazione form, String campo, String valore) {
+        if (valore.isEmpty()) {
+            form.aggiungiErrore(campo, CAMPO_OBBLIGATORIO);
+        }
+    }
+
+    private static void validaEmail(FormRegistrazione form, String email) {
+        if (email.isEmpty()) {
+            form.aggiungiErrore("email", CAMPO_OBBLIGATORIO);
+        } else if (!EMAIL.matcher(email).matches()) {
+            form.aggiungiErrore("email", EMAIL_NON_VALIDA);
+        }
+    }
+
+    private static void validaPassword(FormRegistrazione form, String password) {
+        if (password == null || password.isEmpty()) {
+            form.aggiungiErrore("password", CAMPO_OBBLIGATORIO);
+        } else if (!passwordConforme(password)) {
+            form.aggiungiErrore("password", PASSWORD_NON_CONFORME);
+        }
+    }
+
+    private static boolean passwordConforme(String password) {
+        return password.length() >= LUNGHEZZA_MINIMA_PASSWORD
+                && MAIUSCOLA.matcher(password).find()
+                && NUMERO.matcher(password).find()
+                && SIMBOLO.matcher(password).find();
+    }
+}

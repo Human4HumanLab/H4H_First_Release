@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Registrazione - H4H</title>
+</head>
+<body>
+<h1>Registrati</h1>
+
+<p th:if="${messaggioSuccesso != null}" th:text="${messaggioSuccesso}">Registrazione completata</p>
+
+<form th:if="${messaggioSuccesso == null}" th:object="${form}" th:action="@{/registrazione}" method="post">
+    <div>
+        <label for="nome">Nome</label>
+        <input type="text" id="nome" name="nome" th:value="*{nome}">
+        <span th:if="${form.errori.containsKey('nome')}" th:text="${form.errori['nome']}">errore</span>
+    </div>
+    <div>
+        <label for="cognome">Cognome</label>
+        <input type="text" id="cognome" name="cognome" th:value="*{cognome}">
+        <span th:if="${form.errori.containsKey('cognome')}" th:text="${form.errori['cognome']}">errore</span>
+    </div>
+    <div>
+        <label for="nickname">Nickname</label>
+        <input type="text" id="nickname" name="nickname" th:value="*{nickname}">
+        <span th:if="${form.errori.containsKey('nickname')}" th:text="${form.errori['nickname']}">errore</span>
+    </div>
+    <div>
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" th:value="*{email}">
+        <span th:if="${form.errori.containsKey('email')}" th:text="${form.errori['email']}">errore</span>
+    </div>
+    <div>
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password">
+        <span th:if="${form.errori.containsKey('password')}" th:text="${form.errori['password']}">errore</span>
+    </div>
+    <div>
+        <button type="submit">Crea Account</button>
+        <a th:href="@{/}">Annulla</a>
+    </div>
+</form>
+</body>
+</html>
