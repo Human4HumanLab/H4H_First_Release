@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "ts": "2026-12-03T13:27:28Z",
+  "repo": "Human4HumanLab/H4H_First_Release",
+  "run_id": "47115774250",
+  "run_attempt": "1",
+  "workflow": "piano.yml",
+  "role": "planner",
+  "prompt_id": "PRM-01",
+  "model_configured": "anthropic/claude-sonnet-5.5",
+  "outcome": "skipped",
+  "variant": "A",
+  "task_ref": "issue#1",
+  "note": "File di esecuzione non trovato: metriche non disponibili per questa run."
+}
