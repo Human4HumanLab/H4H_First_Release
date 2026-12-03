@@ -23,3 +23,4 @@ key,created,branch,sha,alert_status,coverage,bugs,vulnerabilities,code_smells,se
 47125044059-1,2026-12-03T14:17:49Z,main,758d6cbd97a63c4090c1d7d88898fdb344ee3759,,,0,0,0,0,0.0,94
 47129130996-1,2026-12-03T14:39:13Z,uc01-registrazione-profilo,c1da5616e9340fca4e05886b8d7b70ea9320c737,,,0,0,0,0,0.0,94
 47129213629-1,2026-12-03T14:39:40Z,uc01-registrazione-profilo,8bfc837dc2c70e0651588a42de6bf42042ce18ef,,,0,0,0,0,0.0,94
+47129770776-1,2026-12-03T14:42:31Z,uc01-registrazione-profilo,dc122e6693527cae139a21c0e6bc27989b72597b,,,0,0,0,0,0.0,94
