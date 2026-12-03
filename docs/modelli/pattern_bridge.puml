@@ -1,0 +1,42 @@
+@startuml PatternBridge
+' Bridge pattern, persistenza dei post — DPD §2.2
+skinparam shadowing false
+skinparam ArrowColor Black
+skinparam class {
+  BackgroundColor #DAE3F3
+  BorderColor Black
+}
+hide circle
+hide empty members
+
+class PostControl
+class PostRepository {
+  salva()
+  trovaPerId()
+  trovaFeedSeguiti()
+  elimina()
+}
+abstract class PostStorageImplementor {
+  insert()
+  selectById()
+  selectByAutori()
+  delete()
+}
+class StubPostImplementor {
+  insert()
+  selectById()
+  selectByAutori()
+  delete()
+}
+class JDBCMySQLPostImplementor {
+  insert()
+  selectById()
+  selectByAutori()
+  delete()
+}
+
+PostControl ..> PostRepository
+PostRepository o-right- PostStorageImplementor : imp
+PostStorageImplementor <|-- StubPostImplementor
+PostStorageImplementor <|-- JDBCMySQLPostImplementor
+@enduml

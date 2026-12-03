@@ -1,0 +1,35 @@
+@startuml DeploymentDiagram
+' Deployment diagram (hardware/software mapping) — SDD §3.3
+skinparam shadowing false
+skinparam ArrowColor Black
+skinparam node {
+  BackgroundColor #DAE3F3
+  BorderColor Black
+}
+skinparam artifact {
+  BackgroundColor White
+  BorderColor Black
+}
+
+node "Client Device" <<device>> as ClientDevice {
+  node "Web Browser" <<executionEnvironment>> as WebBrowser {
+    artifact "HTML pages / CSS / JS (rendered)" as ArtifactClient
+  }
+}
+
+node "Application Server" <<server>> as AppServer {
+  node "Java Runtime Environment (JRE 17)" <<executionEnvironment>> as JRE {
+    artifact "app.jar (Spring Boot Application)" as ArtifactApp
+    artifact "templates (Thymeleaf .html)" as ArtifactTemplates
+  }
+}
+
+node "Database Server" <<server>> as DbServer {
+  node "MySQL Server" <<executionEnvironment>> as MySQL {
+    artifact "application_db\n(InnoDB data files)" as ArtifactDb
+  }
+}
+
+ClientDevice -right- AppServer : <<HTTPS>>
+AppServer -- DbServer : <<JDBC>>
+@enduml

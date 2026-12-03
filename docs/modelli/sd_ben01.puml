@@ -1,0 +1,75 @@
+@startuml SD_BEN_01
+' Sequence diagram di UC-BEN-01: Impostazione del limite d'uso giornaliero — RAD §5.5.1
+hide footbox
+
+!define headerblue #DAE3F3
+
+skinparam SequenceLifeLineBackgroundColor headerblue
+skinparam SequenceLifeLineBorderColor Black
+skinparam ParticipantBackgroundColor headerblue
+skinparam ActorBackgroundColor headerblue
+
+actor "Utente\nautenticato" as U
+participant FormLimiteGiornaliero as F
+participant LimiteGiornalieroController as C
+participant LimiteGiornaliero as L
+
+activate U
+U -> F : apre la sezione
+activate F
+F -> C : recuperaLimite(utente)
+activate C
+C -> L : caricamento limite attuale
+activate L
+L --> C : invio limite attuale
+deactivate L
+C -> F : mostraLimiteAttivo(limite)
+deactivate C
+F -> F : mostraDurateSelezionabili()
+F --> U : limite attivo e durate
+
+alt modifica limite
+    U -> F : selezionaDurata(minuti)
+    alt conferma
+        U -> F : conferma()
+        F -> C : impostaLimite(utente, minuti)
+        activate C
+        C -> L : salvataggio limite
+        activate L
+        L --> C : esito salvataggio
+        deactivate L
+        alt salvataggio riuscito
+            C -> F : mostraMessaggio("salvato")
+            F --> U : conferma salvataggio
+        else errore di salvataggio
+            C -> C : gestisciErroreSalvataggio()
+            C -> F : mostraMessaggio("errore")
+            F --> U : avviso di errore
+        end
+        deactivate C
+    else annullamento
+        U -> F : annulla()
+        F -> F : mostraLimiteAttivo(limite)
+        note right of F
+            durata scartata,
+            torna il limite precedente;
+            nessun salvataggio
+        end note
+        F --> U : limite invariato
+    end
+else rimozione limite
+    U -> F : rimuoviLimite()
+    U -> F : conferma()
+    F -> C : rimuoviLimite(utente)
+    activate C
+    C -> L : elimina limite
+    activate L
+    L --> C : conferma eliminazione
+    deactivate L
+    C -> F : mostraMessaggio("rimosso")
+    deactivate C
+    F --> U : conferma rimozione
+end
+deactivate F
+deactivate U
+@enduml

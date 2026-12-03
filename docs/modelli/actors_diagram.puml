@@ -1,0 +1,19 @@
+@startuml ActorsDiagram
+' Actors diagram — RAD §5.4
+' Guest e Utente autenticato specializzano Utente; Admin specializza Utente autenticato.
+skinparam shadowing false
+skinparam ArrowColor Black
+skinparam actor {
+  BackgroundColor #DAE3F3
+  BorderColor Black
+}
+
+actor "Utente" as U
+actor "Guest" as G
+actor "Utente\nautenticato" as UA
+actor "Admin" as A
+
+U <|-- G
+U <|-- UA
+UA <|-- A
+@enduml

@@ -1,0 +1,34 @@
+@startuml PatternStrategy
+' Strategy pattern, invio delle notifiche di benessere digitale — DPD §2.4
+skinparam shadowing false
+skinparam ArrowColor Black
+skinparam class {
+  BackgroundColor #DAE3F3
+  BorderColor Black
+}
+hide circle
+hide empty members
+
+class GestoreUtilizzo
+class PolicyNotifiche
+class ServizioNotifiche {
+  inviaAvviso()
+  setStrategiaNotifica()
+}
+abstract class StrategiaNotifica {
+  invia()
+}
+class NotificaWebApp {
+  invia()
+}
+class NotificaWebPush {
+  invia()
+}
+
+GestoreUtilizzo ..> ServizioNotifiche
+PolicyNotifiche ..> ServizioNotifiche
+PolicyNotifiche ..> StrategiaNotifica
+ServizioNotifiche o-right- StrategiaNotifica
+StrategiaNotifica <|-- NotificaWebApp
+StrategiaNotifica <|-- NotificaWebPush
+@enduml

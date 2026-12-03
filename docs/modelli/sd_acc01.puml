@@ -1,0 +1,46 @@
+@startuml SD_ACC_01
+' Sequence diagram di UC-ACC-01: Registrare un nuovo profilo — RAD §5.5.1
+skinparam shadowing false
+skinparam ArrowColor Black
+skinparam sequence {
+  ParticipantBackgroundColor #DAE3F3
+  ParticipantBorderColor Black
+  ActorBackgroundColor White
+  ActorBorderColor Black
+  LifeLineBorderColor Black
+  LifeLineBackgroundColor #DAE3F3
+}
+hide footbox
+
+actor Guest
+participant "FormRegistrazione" as FR
+participant "RegistrazioneController" as RC
+
+activate Guest
+Guest -> FR : apriRegistrazione()
+activate FR
+FR -->> Guest : formVuoto
+Guest -> FR : inserisciDati(nickname,\nnome, cognome, email,\npassword)
+FR -> RC : registraUtente(nickname,\nnome, cognome, email,\npassword)
+activate RC
+
+alt formato dati non conforme
+  RC -->> FR : erroreValidazione
+  FR -->> Guest : messaggioErrore
+else formato dati conforme
+  alt e-mail non registrata
+    create participant "Utente" as AU
+    RC -> AU : newUtente(nickname,\nnome, cognome, email,\npassword)
+    RC -->> FR : esitoPositivo
+    FR -->> Guest : messaggioSuccesso
+  else e-mail già registrata
+    RC -->> FR : erroreEmailEsistente
+    deactivate RC
+    FR -->> Guest : messaggioErrore
+    Guest -> FR : annulla()
+    FR -->> Guest : formChiuso
+    deactivate FR
+  end
+end
+deactivate Guest
+@enduml

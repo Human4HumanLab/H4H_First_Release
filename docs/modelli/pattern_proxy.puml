@@ -1,0 +1,27 @@
+@startuml PatternProxy
+' Protection Proxy pattern, controllo accessi amministrativi — DPD §2.3
+
+skinparam classAttributeIconSize 0
+
+interface ServizioUtenti {
+  + bannaUtente(utenteId: String)
+}
+
+class PannelloAdmin {
+  + bannaUtente(utenteId: String)
+}
+
+class UtentiProxy {
+  + bannaUtente(utenteId: String)
+}
+
+class GestoreUtenti {
+  + bannaUtente(utenteId: String)
+}
+
+PannelloAdmin ..> ServizioUtenti
+UtentiProxy ..|> ServizioUtenti
+GestoreUtenti ..|> ServizioUtenti
+
+UtentiProxy --> "1" GestoreUtenti : - realSubject
+@enduml

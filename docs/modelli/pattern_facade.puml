@@ -1,0 +1,55 @@
+@startuml PatternFacade
+' Facade pattern, gestione unificata dei contenuti — DPD §2.1
+' Trascritto dal DPD com'e'. ContenutiFacade corrisponde a GestoreContenuti del component diagram.
+
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #CFE2F3
+  BorderColor #1F3A5F
+}
+skinparam ArrowColor #1F3A5F
+
+class FormPubblicazione
+class Home
+class SchedaProfiloUtente
+class PannelloAdmin
+
+class GestoreContenuti <<Facade>> {
+  (ContenutiFacade)
+  + pubblicaPost()
+  + modificaPost()
+  + eliminaPost()
+  + salvaBozza()
+  + aggiungiCommento()
+}
+
+class PostControl
+class CommentoControl
+class BozzaControl
+
+class Post
+class Immagine
+class PostRepository
+class Commento
+class Bozza
+class BozzaRepository
+
+FormPubblicazione --> GestoreContenuti
+Home --> GestoreContenuti
+SchedaProfiloUtente --> GestoreContenuti
+PannelloAdmin --> GestoreContenuti
+
+GestoreContenuti ..> PostControl : <<delegate>>
+GestoreContenuti ..> CommentoControl : <<delegate>>
+GestoreContenuti ..> BozzaControl : <<delegate>>
+
+PostControl --> Post
+Post --> Immagine
+PostControl --> PostRepository
+
+CommentoControl --> Commento
+
+BozzaControl --> Bozza
+BozzaControl --> BozzaRepository
+@enduml
+

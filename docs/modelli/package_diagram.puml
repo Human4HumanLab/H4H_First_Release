@@ -1,0 +1,93 @@
+@startuml PackageDiagram
+' Package diagram — SDD §3.2
+' =====================================================================
+'  Package diagram - decomposizione in sottosistemi
+'
+'  Interfaccia accesso  registrazione, login, recupero password
+'  Interfaccia home     home con feed e ricerca degli utenti
+'  Interfaccia account  profilo, liste follower/following, pubblicazione,
+'                       commenti, impostazioni
+'  Interfaccia admin    pannello di moderazione
+'  Account              registrazione, autenticazione, dati e impostazioni
+'                       dell'utente
+'  Contenuti            post, bozze, commenti, immagini
+'  Relazioni            segui, smetti di seguire, blocco, feed, ricerca
+'  Benessere digitale   limite giornaliero e misura del tempo d'uso
+'  Amministrazione      ban degli utenti e rimozione dei contenuti
+'  Notifiche            notifiche push (limite superato, post rimosso),
+'                       inviate solo con il consenso dell'utente
+'  Storage              persistenza degli oggetti, un repository per aggregato
+'  Database             dati persistenti
+' =====================================================================
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 70
+skinparam ranksep 60
+skinparam ArrowColor Black
+skinparam package {
+  BackgroundColor #DAE3F3
+  BorderColor Black
+}
+
+package "Interfaccia accesso" as UIACCE {
+}
+package "Interfaccia account" as UIACC {
+}
+package "Interfaccia admin" as UIADM {
+}
+package "Interfaccia home" as UIHOME {
+}
+package "Benessere digitale" as BEN {
+}
+package "Relazioni" as REL {
+}
+package "Amministrazione" as ADM {
+}
+package "Account" as ACC {
+}
+package "Notifiche" as NOT {
+}
+package "Contenuti" as CON {
+}
+package "Storage" as STO {
+}
+package "Database" as DB {
+}
+
+' ---- interfaccia -> logica ----
+UIACCE ..> ACC
+UIHOME ..> REL
+UIACC ..> REL
+UIACC ..> CON
+UIACC ..> BEN
+UIADM ..> ADM
+
+' ---- logica -> logica ----
+REL ..> CON
+REL ..> ACC
+ADM ..> CON
+ADM ..> ACC
+CON ..> ACC
+CON ..> NOT
+BEN ..> ACC
+BEN ..> NOT
+NOT ..> ACC
+
+' ---- persistenza ----
+ACC ..> STO
+CON ..> STO
+REL ..> STO
+BEN ..> STO
+STO ..> DB
+
+' ---- solo layout (nessun significato UML) ----
+UIACCE -[hidden]right- UIACC
+UIACC -[hidden]right- UIADM
+UIADM -[hidden]right- UIHOME
+ADM -[hidden]right- CON
+CON -[hidden]right- REL
+BEN -[hidden]right- NOT
+NOT -[hidden]right- ACC
+ADM -[hidden]down- BEN
+ACC -[hidden]down- STO
+@enduml
