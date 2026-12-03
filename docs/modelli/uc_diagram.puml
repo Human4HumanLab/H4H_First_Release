@@ -1,0 +1,89 @@
+@startuml UseCaseDiagram
+' Use case diagram — RAD §5.2
+' Un rettangolo per modulo; l'ID di ogni caso d'uso e' tra parentesi quadre.
+skinparam shadowing false
+skinparam ArrowColor Black
+skinparam actor {
+  BackgroundColor #DAE3F3
+  BorderColor Black
+}
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam rectangle {
+  BackgroundColor #DAE3F3
+  BorderColor Black
+}
+left to right direction
+
+actor "Admin" as Admin
+actor "Guest" as Guest
+actor "Utente autenticato" as Utente
+
+rectangle "Modulo ADM (Admin)" {
+  usecase "EliminazionePostDiTerzi [UC-ADM-02]" as UC_ADM_02
+  usecase "BanUtenteNon-admin [UC-ADM-03]" as UC_ADM_03
+  usecase "AssegnazioneRuoloAdmin [UC-ADM-01]" as UC_ADM_01
+}
+
+rectangle "Modulo REL (Relazioni)" {
+  usecase "BloccaUtente [UC-REL-04]" as UC_REL_04
+  usecase "VisualizzazioneContenuti [UC-REL-03]" as UC_REL_03
+  usecase "SeguiUtente [UC-REL-01]" as UC_REL_01
+  usecase "SmettiDiSeguireUtente [UC-REL-02]" as UC_REL_02
+}
+
+rectangle "Modulo CON (Contenuti)" {
+  usecase "EliminazionePost [UC-CON-03]" as UC_CON_03
+  usecase "ModificaPost [UC-CON-02]" as UC_CON_02
+  usecase "SalvataggioBozza [UC-CON-04]" as UC_CON_04
+  usecase UC_CON_01 as "PubblicazionePost [UC-CON-01]
+--
+**extension points**
+Pubblicazione interrotta"
+}
+
+rectangle "Modulo ACC (Account)" {
+  usecase "RegistrazioneProfilo [UC-ACC-01]" as UC_ACC_01
+  usecase "EliminazioneProfilo [UC-ACC-03]" as UC_ACC_03
+  usecase "EliminazioneDatiPersonali [UC-ACC-04]" as UC_ACC_04
+  usecase "MantenimentoSessione [UC-ACC-05]" as UC_ACC_05
+  usecase "RipristinoPassword [UC-ACC-06]" as UC_ACC_06
+  usecase UC_ACC_02 as "Autenticazione [UC-ACC-02]
+--
+**extension points**
+Seleziona l'opzione <U+0022>Mantieni sessione<U+0022>
+Password dimenticata"
+}
+
+rectangle "Modulo BEN (Benessere Digitale)" {
+  usecase "GestioneConsensoNotifiche [UC-BEN-03]" as UC_BEN_03
+  usecase "ImpostazioneLimiteUsoGiornaliero [UC-BEN-01]" as UC_BEN_01
+  usecase "AvvisoLimiteSuperato [UC-BEN-02]" as UC_BEN_02
+}
+
+Admin -- UC_ADM_02
+Admin -- UC_ADM_03
+
+Guest -- UC_ACC_01
+Guest -- UC_ACC_02
+
+Utente -- UC_ADM_01
+Utente -- UC_REL_04
+Utente -- UC_REL_03
+Utente -- UC_REL_01
+Utente -- UC_REL_02
+Utente -- UC_CON_03
+Utente -- UC_CON_02
+Utente -- UC_CON_01
+Utente -- UC_ACC_03
+Utente -- UC_BEN_03
+Utente -- UC_BEN_01
+Utente -- UC_BEN_02
+
+UC_ACC_03 ..> UC_ACC_04 : <<Include>>
+UC_ACC_05 ..> UC_ACC_02 : <<Extend>>
+UC_ACC_06 ..> UC_ACC_02 : <<Extend>>
+UC_CON_04 ..> UC_CON_01 : <<Extend>>
+@enduml
