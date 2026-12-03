@@ -52,7 +52,7 @@ public class GestoreUtenti {
         String nickname = form.getNickname().trim();
         String nome = form.getNome().trim();
         String cognome = form.getCognome().trim();
-        String email = form.getEmail().trim();
+        String email = form.getEmail().trim().toLowerCase(java.util.Locale.ROOT);
         String password = form.getPassword();
 
         validaTesto(form, "nickname", nickname);
