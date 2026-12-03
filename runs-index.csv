@@ -12,3 +12,4 @@ key,run_id,attempt,created,workflow,event,actor,branch,sha,conclusion,url,task_r
 47110168319-1,47110168319,1,2026-12-03T12:54:02Z,CI,push,Maik-13,main,fa1053e3114d0b1de2b60ef369d454c0562e077a,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47110168319,,,,
 47111125441-1,47111125441,1,2026-12-03T12:59:50Z,CI,push,Simone-Unisa,main,9750d2409b7f9532334d18fbdd0c81588e70bd70,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47111125441,,,,
 47111791145-1,47111791145,1,2026-12-03T13:03:38Z,CI,push,Maik-13,main,fc5e794f53a9bd244ff1738ab2aa806466b8cf1b,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47111791145,,,,
+47112926595-1,47112926595,1,2026-12-03T13:10:21Z,CI,push,Maik-13,main,316f5a04582624a644572efaa2d02ca8a56946e0,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47112926595,,,,
