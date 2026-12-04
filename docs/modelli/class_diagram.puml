@@ -173,8 +173,8 @@ Utente "1" *-down- "0..*" Post
 Utente "1" *-right- "0..*" Bozza
 Post "1" *-down- "0..*" Commento
 Utente "1" -- "0..*" Commento : autore
-Post "0..1" *-- "0..*" Immagine
-Bozza "0..1" *-- "0..*" Immagine
+Post "0..1" *-- "0..1" Immagine
+Bozza "0..1" *-- "0..1" Immagine
 note "{xor}" as XOR
 XOR .. Immagine
 
