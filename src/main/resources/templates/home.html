@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Home - H4H</title>
+</head>
+<body>
+<h1>Home</h1>
+<p th:if="${nickname != ''}" th:text="'Benvenuto, ' + ${nickname}">Benvenuto</p>
+</body>
+</html>

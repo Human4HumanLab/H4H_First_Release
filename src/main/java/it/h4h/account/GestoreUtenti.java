@@ -8,11 +8,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Control della registrazione (UC-ACC-01): validazione dei dati, univocità di e-mail e nickname,
- * hash della password, creazione del profilo e avvio della sessione.
+ * Control di accesso: registrazione (UC-ACC-01) e autenticazione (UC-ACC-02).
+ * La registrazione valida i dati, verifica l'univocità di e-mail e nickname, calcola l'hash della password
+ * e avvia la sessione. Il login valida i campi, cerca l'utente per e-mail e verifica la password
+ * (la sessione è avviata dal chiamante con l'{@link EsitoLogin} restituito).
  * La password non viene mai scritta nei log né inclusa nei messaggi.
  *
- * @h4h-trace UC-ACC-01 SD_ACC_01
+ * @h4h-trace UC-ACC-01 SD_ACC_01 UC-ACC-02 REQ-F-ACC-02 REQ-F-ACC-05
  */
 @Service
 public class GestoreUtenti {
@@ -83,6 +85,49 @@ public class GestoreUtenti {
         utenteRepository.save(utente);
         GestoreSessione.getInstance().avviaSessione(utente);
         return EsitoRegistrazione.ESITO_POSITIVO;
+    }
+
+    /**
+     * Autentica un profilo registrato (UC-ACC-02). Ordine dei controlli: campi obbligatori, formato e-mail,
+     * ricerca per e-mail normalizzata, verifica della password con {@link PasswordEncoder#matches},
+     * stato «bannato». Non avvia la sessione e non modifica la password.
+     *
+     * @param email e-mail inserita (normalizzata con trim e minuscolo)
+     * @param password password in chiaro inserita, confrontata solo tramite hash
+     * @param mantieniAccesso opzione «Mantieni accesso»: determina {@link EsitoLogin#isPersistente()}
+     * @return esito con l'utente autenticato
+     * @throws LoginException con il {@link MotivoLogin} del rifiuto
+     */
+    @Transactional(readOnly = true)
+    public EsitoLogin autentica(String email, String password, boolean mantieniAccesso) {
+        if (email == null || email.trim().isEmpty()) {
+            throw new LoginException(MotivoLogin.EMAIL);
+        }
+        if (password == null || password.trim().isEmpty()) {
+            throw new LoginException(MotivoLogin.PASSWORD);
+        }
+        String emailNormalizzata = email.trim().toLowerCase(java.util.Locale.ROOT);
+        if (!emailLoginValida(emailNormalizzata)) {
+            throw new LoginException(MotivoLogin.EMAIL);
+        }
+        Utente utente = utenteRepository.findByImpostazioni_Email(emailNormalizzata)
+                .orElseThrow(() -> new LoginException(MotivoLogin.CREDENZIALI));
+        if (!passwordEncoder.matches(password, utente.getImpostazioni().getPassword())) {
+            throw new LoginException(MotivoLogin.CREDENZIALI);
+        }
+        if (utente.getImpostazioni().isBannato()) {
+            throw new LoginException(MotivoLogin.BANNATO);
+        }
+        return new EsitoLogin(utente, mantieniAccesso);
+    }
+
+    /** Regola SDD UC-ACC-02: una sola «@», parte locale e dominio non vuoti, almeno un «.» nel dominio. */
+    private static boolean emailLoginValida(String email) {
+        int chiocciola = email.indexOf('@');
+        return chiocciola > 0
+                && chiocciola == email.lastIndexOf('@')
+                && chiocciola < email.length() - 1
+                && email.substring(chiocciola + 1).indexOf('.') >= 0;
     }
 
     private static void validaTesto(FormRegistrazione form, String campo, String valore) {

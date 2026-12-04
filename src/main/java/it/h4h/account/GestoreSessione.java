@@ -9,11 +9,13 @@ import org.springframework.web.context.request.ServletRequestAttributes;
  * Singleton di gestione della sessione (DPD §2.5). Non conserva alcun utente in un campo dell'istanza:
  * l'utente autenticato è scritto e letto dalla HttpSession della richiesta corrente.
  *
- * @h4h-trace UC-ACC-01
+ * @h4h-trace UC-ACC-01 UC-ACC-02 REQ-F-ACC-05
  */
 public final class GestoreSessione {
 
     static final String ATTRIBUTO_UTENTE = "h4h.utenteSessione";
+    static final int DURATA_STANDARD_SECONDI = 30 * 60;
+    static final int DURATA_PERSISTENTE_SECONDI = 14 * 24 * 60 * 60;
 
     private static final GestoreSessione ISTANZA = new GestoreSessione();
 
@@ -38,6 +40,20 @@ public final class GestoreSessione {
         }
         attributi.getRequest().getSession(true).setAttribute(ATTRIBUTO_UTENTE, utente);
         attributi.getRequest().changeSessionId();
+    }
+
+    /**
+     * Avvia la sessione dopo un login riuscito (UC-ACC-02). Sessione standard: timeout di 30 minuti di inattività.
+     * Sessione persistente («Mantieni accesso»): timeout di 14 giorni.
+     *
+     * @param utente utente autenticato da associare alla sessione
+     * @param persistente {@code true} se l'utente ha scelto «Mantieni accesso»
+     * @throws IllegalStateException se non c'è una richiesta HTTP attiva
+     */
+    public void avviaSessione(Utente utente, boolean persistente) {
+        avviaSessione(utente);
+        richiestaCorrente().getRequest().getSession(false)
+                .setMaxInactiveInterval(persistente ? DURATA_PERSISTENTE_SECONDI : DURATA_STANDARD_SECONDI);
     }
 
     /**
