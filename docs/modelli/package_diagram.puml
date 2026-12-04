@@ -1,52 +1,66 @@
 @startuml PackageDiagram
-' Package Java concreti e dipendenze per UC-ACC-02
+
+' Package Java dell'intero progetto H4H
+
 skinparam shadowing false
 skinparam linetype ortho
 skinparam nodesep 70
 skinparam ranksep 60
 skinparam ArrowColor Black
-skinparam package { BackgroundColor #DAE3F3; BorderColor Black }
+
+skinparam package {
+    BackgroundColor #DAE3F3
+    BorderColor Black
+}
 
 package "it.h4h.accesso" as ACCESSO {
-  [LoginController]
-  [FormLogin]
-  [RegistrazioneController]
-  [FormRegistrazione]
+    [LoginController]
+    [FormLogin]
+    [RegistrazioneController]
+    [FormRegistrazione]
 }
+
 package "it.h4h.account" as ACCOUNT {
-  [GestoreUtenti]
-  [GestoreSessione]
-  [Utente]
-  [ImpostazioniUtente]
-  [Ruolo]
-  [EsitoLogin]
-  [LoginException]
-  [MotivoLogin]
-  [EsitoRegistrazione]
+    [GestoreUtenti]
+    [GestoreSessione]
+    [Utente]
+    [ImpostazioniUtente]
+    [Ruolo]
+    [EsitoLogin]
+    [LoginException]
+    [MotivoLogin]
+    [EsitoRegistrazione]
 }
+
 package "it.h4h.storage" as STORAGE {
-  [UtenteRepository]
+    [UtenteRepository]
+    [PostRepository]
 }
+
 package "it.h4h.config" as CONFIG {
-  [SecurityConfig]
-  [PasswordEncoder bean: BCryptPasswordEncoder]
+    [SecurityConfig]
+    [PasswordEncoder bean: BCryptPasswordEncoder]
 }
+
+package "it.h4h.contenuti" as CONTENUTI {
+    [Post]
+    [Immagine]
+    [GestoreContenuti]
+    [FormPubblicazione]
+    [PubblicazioneController]
+}
+
+package "it.h4h.relazioni" as RELAZIONI {
+}
+
+package "it.h4h.bendig" as BENDIG {
+}
+
+' Dipendenze tra package
 
 ACCESSO ..> ACCOUNT : controller / form
 ACCOUNT ..> STORAGE : repository
 ACCOUNT ..> CONFIG : PasswordEncoder
 ACCESSO ..> ACCOUNT : GestoreSessione via controller
 
-note right of ACCOUNT
-  Contratto target UC-ACC-02:
-  GestoreUtenti.autentica(...) -> EsitoLogin
-  oppure LoginException(MotivoLogin).
-  GestoreUtenti riceve UtenteRepository e
-  PasswordEncoder tramite costruttore.
-end note
-
-note bottom of CONFIG
-  SecurityConfig.passwordEncoder() restituisce
-  new BCryptPasswordEncoder() come PasswordEncoder.
-end note
 @enduml
