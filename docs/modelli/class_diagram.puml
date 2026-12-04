@@ -1,0 +1,215 @@
+@startuml ClassDiagram
+' Class diagram — RAD §5.4, esteso per UC-ACC-02
+' Modello del dominio e delle classi applicative coinvolte nell'accesso.
+' Le firme del contratto di login sono state approvate dal PM il 2026-12-03.
+' Costruttori e encoder descritti sulla base dei sorgenti e del contratto UC-ACC-02.
+
+hide circle
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam linetype ortho
+skinparam nodesep 90
+skinparam ranksep 70
+skinparam ArrowColor #222222
+skinparam ArrowFontSize 10
+skinparam minClassWidth 150
+skinparam class {
+  BackgroundColor #DAE3F3
+  HeaderBackgroundColor #DAE3F3
+  BorderColor #2F3E55
+  StereotypeFontSize 9
+  StereotypeFontColor #44546A
+}
+skinparam note {
+  BackgroundColor White
+  BorderColor #2F3E55
+}
+
+package "Account" {
+  class GestoreUtenti {
+    - utenteRepository : UtenteRepository
+    - passwordEncoder : PasswordEncoder
+    + GestoreUtenti(utenteRepository : UtenteRepository, passwordEncoder : PasswordEncoder)
+    + autentica(email : String, password : String, mantieniAccesso : boolean) : EsitoLogin
+    .. registra(form : FormRegistrazione) : EsitoRegistrazione ..
+  }
+
+  class Utente {
+    - idUtente : Long
+    - nickname : String
+    - nome : String
+    - cognome : String
+    - impostazioni : ImpostazioniUtente
+    + Utente() <<protected, JPA>>
+    + Utente(nickname : String, nome : String, cognome : String, impostazioni : ImpostazioniUtente)
+    + getIdUtente() : Long
+    + getNickname() : String
+    + getNome() : String
+    + getCognome() : String
+    + getImpostazioni() : ImpostazioniUtente
+  }
+
+  class ImpostazioniUtente {
+    - id : Long
+    - email : String
+    - password : String
+    - ruolo : Ruolo = UTENTE
+    - bannato : boolean = false
+    + ImpostazioniUtente() <<protected, JPA>>
+    + ImpostazioniUtente(email : String, passwordHash : String)
+    + getId() : Long
+    + getEmail() : String
+    + getPassword() : String
+    + getRuolo() : Ruolo
+    + isBannato() : boolean
+    + setBannato(bannato : boolean) : void
+  }
+
+  class EsitoLogin {
+    - utente : Utente
+    - persistente : boolean
+    + EsitoLogin(utente : Utente, persistente : boolean)
+    + getUtente() : Utente
+    + isPersistente() : boolean
+  }
+
+  class LoginException <<unchecked exception>> {
+    - motivo : MotivoLogin
+    + LoginException(motivo : MotivoLogin)
+    + getMotivo() : MotivoLogin
+  }
+
+  enum MotivoLogin {
+    EMAIL
+    PASSWORD
+    CREDENZIALI
+    BANNATO
+  }
+
+  enum Ruolo {
+    UTENTE
+    ADMIN
+  }
+}
+
+package "Storage" {
+  class UtenteRepository <<repository>> {
+    + findByImpostazioni_Email(email : String) : Optional<Utente>
+    + existsByImpostazioni_Email(email : String) : boolean
+    + existsByNickname(nickname : String) : boolean
+    + save(utente : Utente) : Utente
+  }
+}
+
+package "Accesso" {
+  class LoginController {
+    - gestoreUtenti : GestoreUtenti
+    + LoginController(gestoreUtenti : GestoreUtenti)
+    + login(email : String, password : String, mantieniAccesso : boolean) : String
+  }
+  class FormLogin
+}
+
+package "Config" {
+  class SecurityConfig {
+    + passwordEncoder() : PasswordEncoder
+  }
+}
+interface PasswordEncoder <<Spring Security>>
+class BCryptPasswordEncoder
+PasswordEncoder <|.. BCryptPasswordEncoder
+SecurityConfig ..> BCryptPasswordEncoder : crea bean
+GestoreUtenti ..> PasswordEncoder : matches / encode
+LoginController ..> GestoreSessione : avviaSessione(utente, persistente)
+
+class GestoreSessione <<singleton>> {
+  + getInstance() : GestoreSessione
+  + avviaSessione(utente : Utente) : void
+  + avviaSessione(utente : Utente, persistente : boolean) : void
+  + getUtenteSessione() : Utente
+  + invalidaSessione() : void
+}
+class UtilizzoGiornaliero {
+  tempoDiUtilizzo
+  data
+}
+class RelazioneUtente {
+  tipo : TipoRelazione
+}
+class Post {
+  idPost
+  testo
+  dataPubblicazione
+}
+class Bozza {
+  idBozza
+  testo
+  dataSalvataggio
+}
+class Immagine {
+  file
+  formato
+  testoAlternativo
+}
+class Commento {
+  idCommento
+  testo
+  dataPubblicazione
+}
+enum TipoRelazione {
+  SEGUITO
+  BLOCCATO
+}
+
+' Dati dell'utente
+Utente "1" *-up- "1" ImpostazioniUtente
+Utente "1" *-up- "1" UtilizzoGiornaliero
+Utente "1\norigine" -left- "0..*" RelazioneUtente
+Utente "destinazione\n1" -left- "0..*" RelazioneUtente
+Utente "1" *-down- "0..*" Post
+Utente "1" *-right- "0..*" Bozza
+Post "1" *-down- "0..*" Commento
+Utente "1" -- "0..*" Commento : autore
+Post "0..1" *-- "0..*" Immagine
+Bozza "0..1" *-- "0..*" Immagine
+note "{xor}" as XOR
+XOR .. Immagine
+
+LoginController ..> GestoreUtenti : autentica\nLoginController ..> EsitoLogin : riceve esito\nLoginController ..> GestoreSessione : avvia sessione\n' Autenticazione: il gestore delega la ricerca al repository.
+GestoreUtenti ..> UtenteRepository : ricerca account
+GestoreUtenti ..> EsitoLogin : restituisce
+GestoreUtenti ..> LoginException : solleva
+GestoreUtenti ..> MotivoLogin
+UtenteRepository ..> Utente : recupera
+EsitoLogin --> Utente : utente autenticato
+LoginException --> MotivoLogin
+
+note right of GestoreUtenti
+  Il costruttore e' quello effettivo in src/main:
+  GestoreUtenti(UtenteRepository, PasswordEncoder).
+  PasswordEncoder e' fornito da SecurityConfig:
+  new BCryptPasswordEncoder().
+  autentica verifica credenziali e bannato;
+  non avvia la sessione.
+end note
+
+note bottom of ImpostazioniUtente
+  Costruttore pubblico effettivo:
+  ImpostazioniUtente(String email, String passwordHash).
+  Il costruttore protetto senza argomenti e' richiesto da JPA.
+  bannato (default false) e' modificabile con
+  setBannato(boolean).
+end note
+
+note bottom of GestoreUtenti
+  La firma di autentica e' il contratto approvato di UC-ACC-02.
+  In caso di errore solleva LoginException(MotivoLogin).
+end note
+
+' Layout
+RelazioneUtente -[hidden]down- TipoRelazione
+Ruolo -[hidden]right- ImpostazioniUtente
+@enduml
