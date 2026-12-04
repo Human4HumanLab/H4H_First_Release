@@ -66,4 +66,8 @@ public class ImpostazioniUtente {
     public boolean isBannato() {
         return bannato;
     }
+
+    public void setBannato(boolean bannato) {
+        this.bannato = bannato;
+    }
 }
