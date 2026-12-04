@@ -2,5 +2,5 @@ uc,role,runs,issues,turns,input_total_tokens,output_tokens,cost_usd_estimated
 UC-ACC-01,implementer,3,1,85,2294428,54822,0.071
 UC-ACC-01,planner,2,1,14,502287,13917,0.3265
 UC-ACC-01,reviewer,1,1,21,981032,24253,0.8598
-UC-ACC-02,implementer,10,4,139,2761922,68903,0.1073
+UC-ACC-02,implementer,11,4,159,3135543,79681,0.1212
 UC-ACC-02,planner,1,4,20,398286,11819,0.2934
