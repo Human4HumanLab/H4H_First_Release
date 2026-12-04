@@ -103,7 +103,7 @@ package "Storage" {
     + save(utente : Utente) : Utente
   }
   class PostRepository <<repository>> {
-    + salva(post : Post) : Post
+    + save(post : Post) : Post
   }
 }
 
@@ -137,7 +137,7 @@ GestoreUtenti ..> PasswordEncoder : matches / encode
 LoginController ..> GestoreSessione : avviaSessione(utente, persistente)
 GestoreContenuti ..> Utente : autore
 GestoreContenuti ..> Post : crea
-GestoreContenuti ..> PostRepository : salva
+GestoreContenuti ..> PostRepository : save
 PostRepository ..> Post : persiste
 
 class GestoreSessione <<singleton>> {
