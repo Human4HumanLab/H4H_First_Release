@@ -153,3 +153,4 @@ key,run_id,attempt,created,workflow,event,actor,branch,sha,conclusion,url,task_r
 47306771724-1,47306771724,1,2026-12-04T09:28:03Z,CI,push,lucageneroso,main,888a92a26333776fcbe9082853b2992e43b40638,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47306771724,,,,
 47306911781-1,47306911781,1,2026-12-04T09:28:58Z,CI,pull_request,lucageneroso,uc02-login,f9644106c2877174507d9f71ebd97f4c693695eb,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47306911781,,4,8,UC-ACC-02
 47308951643-1,47308951643,1,2026-12-04T09:42:00Z,CI,push,lucageneroso,main,a402d11f98b4e92e1565dff81ed2d199c2c932a5,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47308951643,,,,
+47309050253-1,47309050253,1,2026-12-04T09:42:38Z,CI,push,lucageneroso,main,4d8e85318658549a6857a133abc601b27bbecb2c,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47309050253,,,,
