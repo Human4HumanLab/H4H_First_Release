@@ -11,7 +11,7 @@ Test a livello unit. Mockito per `UtenteRepository`.
 - Enum dei motivi: `MotivoLogin`, con i valori `EMAIL`, `PASSWORD`, `CREDENZIALI`, `BANNATO`.
 - `EsitoLogin` contiene l'utente autenticato e il valore booleano `persistente`, verificabile tramite `getUtente()` e `isPersistente()`.
 
-La firma proposta è quindi:
+La firma approvata dal PM è:
 
 ```java
 public EsitoLogin autentica(
