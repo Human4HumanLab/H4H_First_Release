@@ -203,3 +203,4 @@ key,run_id,attempt,created,workflow,event,actor,branch,sha,conclusion,url,task_r
 47390793544-1,47390793544,1,2026-12-04T17:47:32Z,CI,push,rienzidaniele,main,07fd4b4d850388ad416324020fd4f2e8ca87362a,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47390793544,,,,
 47394462742-1,47394462742,1,2026-12-04T18:08:08Z,CI,push,rienzidaniele,main,19c1d5d35f5e808c3899a94d229cae0a2528922b,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47394462742,,,,
 47394928656-1,47394928656,1,2026-12-04T18:10:47Z,Agente su richiesta,issue_comment,rienzidaniele,main,273cf0579cee4baaee0e561b0da650b961523ba5,skipped,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47394928656,,,,
+47394958481-1,47394958481,1,2026-12-04T18:10:57Z,Agente planner,issues,rienzidaniele,main,273cf0579cee4baaee0e561b0da650b961523ba5,skipped,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47394958481,,,,
