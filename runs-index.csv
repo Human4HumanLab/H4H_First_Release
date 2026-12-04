@@ -140,3 +140,4 @@ key,run_id,attempt,created,workflow,event,actor,branch,sha,conclusion,url,task_r
 47166603551-1,47166603551,1,2026-12-03T17:48:30Z,CI,push,adapolito11-creator,main,5b138beda91e1f497db664da304345ebcc19331b,cancelled,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47166603551,,,,
 47167659354-1,47167659354,1,2026-12-03T17:54:06Z,Agente su richiesta,issue_comment,adapolito11-creator,main,a7fe389d64ce6f44d2b72ebce82e11759b34b86f,skipped,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47167659354,,,,
 47167109108-1,47167109108,1,2026-12-03T17:51:10Z,CI,push,adapolito11-creator,main,a7fe389d64ce6f44d2b72ebce82e11759b34b86f,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47167109108,,,,
+47294562423-1,47294562423,1,2026-12-04T08:05:47Z,CI,push,adapolito11-creator,main,d5d899f366f1043fca7ad19b8c5d8ef19f44d898,cancelled,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47294562423,,,,
