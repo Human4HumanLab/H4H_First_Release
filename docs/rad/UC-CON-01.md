@@ -42,4 +42,4 @@
 | | | |
 | :--- | :--- | :--- |
 | 3b.1 | **Utente autenticato:** | Carica un file diverso da quelli autorizzati e clicca il pulsante "Invio" |
-| 3b.2 | **Sistema:** | Manda un avviso di errore comunicando all'utente di aver caricato un file di tipo sbagliato, cancella il file e fa ritornare l'utente al form di pubblicazione |
+| 3b.2 | **Sistema:** | Rileva che il formato del file non è supportato, solleva `IllegalArgumentException` con messaggio «Formato Errato», non salva il post, mostra il messaggio di errore, scarta il file allegato e mantiene l'utente sul form di pubblicazione. |
