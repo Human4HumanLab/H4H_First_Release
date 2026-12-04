@@ -91,3 +91,4 @@ key,created,branch,sha,alert_status,coverage,bugs,vulnerabilities,code_smells,se
 47394462742-1,2026-12-04T18:08:08Z,main,19c1d5d35f5e808c3899a94d229cae0a2528922b,,,0,0,0,0,0.0,94
 47395733181-1,2026-12-04T18:15:18Z,uc-con01-pubblicazione-post,14a70cf6bab71dcb7b832699a81b297df8ce30b9,,,0,0,0,0,0.0,94
 47426056520-1,2026-12-04T21:11:03Z,uc-con01-pubblicazione-post,cc8d9c8693e28c44d97e3100ded7168898b47d67,,,0,0,0,0,0.0,94
+47428936286-1,2026-12-04T21:28:22Z,uc-con01-pubblicazione-post,51970030c6073b30fa633bde955e86cfc087617d,,,0,0,0,0,0.0,94
