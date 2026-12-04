@@ -16,7 +16,7 @@ class PannelloAdmin
 
 class GestoreContenuti <<Facade>> {
   (ContenutiFacade)
-  + pubblicaPost()
+  + pubblicaPost(autore : Utente, testo : String, file : MultipartFile) : Post
   + modificaPost()
   + eliminaPost()
   + salvaBozza()
@@ -52,4 +52,3 @@ CommentoControl --> Commento
 BozzaControl --> Bozza
 BozzaControl --> BozzaRepository
 @enduml
-
