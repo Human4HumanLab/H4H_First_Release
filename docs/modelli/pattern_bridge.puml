@@ -11,7 +11,7 @@ hide empty members
 
 class PostControl
 class PostRepository {
-  salva()
+  + save(post : Post) : Post
   trovaPerId()
   trovaFeedSeguiti()
   elimina()
