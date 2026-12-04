@@ -7,5 +7,9 @@
 <body>
 <h1>Home</h1>
 <p th:if="${nickname != ''}" th:text="'Benvenuto, ' + ${nickname}">Benvenuto</p>
+
+<p th:if="${messaggioSuccesso != null}" th:text="${messaggioSuccesso}" role="status" data-cy="conferma-pubblicazione">Post pubblicato.</p>
+
+<p><a th:href="@{/pubblicazione}" data-cy="bottone-pubblica">Pubblica</a></p>
 </body>
 </html>
