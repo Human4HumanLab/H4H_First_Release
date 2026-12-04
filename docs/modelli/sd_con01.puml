@@ -1,6 +1,7 @@
+
 @startuml SD_CON_01
-' Sequence diagram di UC-CON-01: Pubblicare un post — RAD §5.5.1
-' I nomi dei partecipanti seguono il vocabolario del BCE di UC-CON-01, non quello del class diagram.
+' Sequence diagram UC-CON-01: Pubblicare un post
+
 skinparam shadowing false
 skinparam ArrowColor Black
 skinparam sequence {
@@ -14,36 +15,46 @@ skinparam sequence {
 hide footbox
 
 actor "UtenteAutenticato" as UA
-participant "BottonePubblica" as BP
-participant "PubblicazioneController" as PC
-participant "FormPubblicazione" as FP
+boundary "BottonePubblica" as BP
+control "PubblicazioneController" as PC
+boundary "FormPubblicazione" as FP
+control "GestoreContenuti" as GC
+entity "Post" as P
+entity "Immagine" as I
+participant "PostRepository" as PR <<repository>>
 
-activate UA
 UA -> BP : cliccaPubblica()
-activate BP
 BP -> PC : richiediPaginaPubblicazione()
-activate PC
 PC -> FP : caricaPagina()
-activate FP
-deactivate PC
-deactivate BP
 FP -->> UA : schermataCaricata()
+
 UA -> FP : inserisciContenuto(testo, file)
 FP -> PC : inviaContenuto(testo, file)
-activate PC
 
-alt Formato supportato e valido
-  create participant "Post" as P
-  PC -> P : newPost(testo, file)
-  activate P
-  P -->> PC : postSalvato()
-  deactivate P
-  PC -->> FP : confermaPubblicazione()
-  FP -->> UA : mostraConferma()
-else Formato non supportato o vuoto
-  PC -->> FP : segnalaErrore(messaggio)
-  FP -->> UA : mostraMessaggioErrore()
-  destroy FP
+PC -> GC : pubblicaPost(autore, testo, file)
+
+alt Contenuto valido
+    GC -> GC : validaContenuto()
+    
+    opt Immagine presente
+        create I
+        GC -> I : new Immagine(file, formato)
+    end
+
+    create P
+    GC -> P : new Post(autore, testo, immagine)
+
+    GC -> PR : save(post)
+    PR --> GC : postSalvato()
+
+    GC --> PC : confermaPubblicazione()
+    PC -->> FP : mostraConferma()
+    FP -->> UA : pubblicazioneCompletata()
+
+else Contenuto non valido
+    GC -->> PC : erroreValidazione(messaggio)
+    PC -->> FP : segnalaErrore(messaggio)
+    FP -->> UA : mostraMessaggioErrore()
 end
-deactivate PC
+
 @enduml
