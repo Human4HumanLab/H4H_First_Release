@@ -220,3 +220,4 @@ key,run_id,attempt,created,workflow,event,actor,branch,sha,conclusion,url,task_r
 47437795964-1,47437795964,1,2026-12-04T22:24:08Z,CI,pull_request,rienzidaniele,uc-con01-pubblicazione-post,faefd307aea59747077c4eaeed3465c36bc970c7,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47437795964,,2,9,UC-CON-01
 47439596275-1,47439596275,1,2026-12-04T22:36:04Z,CI,push,rienzidaniele,main,b34b75d181f9da0be79785869a96d28ae053b1b2,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47439596275,,,,
 47439923778-1,47439923778,1,2026-12-04T22:38:18Z,CI,push,rienzidaniele,main,a1c2c7d236859f2783e9ad11cf70d1a49484c6c0,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47439923778,,,,
+47440148990-1,47440148990,1,2026-12-04T22:39:53Z,CI,push,rienzidaniele,main,1573f0e0ffd83f0c6b1ba4ba3a9f3021322f86eb,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47440148990,,,,
