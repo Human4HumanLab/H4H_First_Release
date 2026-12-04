@@ -102,6 +102,9 @@ package "Storage" {
     + existsByNickname(nickname : String) : boolean
     + save(utente : Utente) : Utente
   }
+  class PostRepository <<repository>> {
+    + salva(post : Post) : Post
+  }
 }
 
 package "Accesso" {
@@ -111,6 +114,14 @@ package "Accesso" {
     + login(email : String, password : String, mantieniAccesso : boolean) : String
   }
   class FormLogin
+}
+
+package "Contenuti" {
+  class GestoreContenuti <<Facade>> {
+    - postRepository : PostRepository
+    + GestoreContenuti(postRepository : PostRepository)
+    + pubblicaPost(autore : Utente, testo : String, file : MultipartFile) : Post
+  }
 }
 
 package "Config" {
@@ -124,6 +135,10 @@ PasswordEncoder <|.. BCryptPasswordEncoder
 SecurityConfig ..> BCryptPasswordEncoder : crea bean
 GestoreUtenti ..> PasswordEncoder : matches / encode
 LoginController ..> GestoreSessione : avviaSessione(utente, persistente)
+GestoreContenuti ..> Utente : autore
+GestoreContenuti ..> Post : crea
+GestoreContenuti ..> PostRepository : salva
+PostRepository ..> Post : persiste
 
 class GestoreSessione <<singleton>> {
   + getInstance() : GestoreSessione
