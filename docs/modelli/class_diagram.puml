@@ -155,9 +155,16 @@ class RelazioneUtente {
   tipo : TipoRelazione
 }
 class Post {
-  idPost
-  testo
-  dataPubblicazione
+  - idPost : Long
+  - testo : String
+  - dataPubblicazione : LocalDateTime
+  - autore : Utente
+  - immagine : Immagine
+  + getIdPost() : Long
+  + getTesto() : String
+  + getDataPubblicazione() : LocalDateTime
+  + getAutore() : Utente
+  + getImmagine() : Immagine
 }
 class Bozza {
   idBozza
@@ -165,9 +172,13 @@ class Bozza {
   dataSalvataggio
 }
 class Immagine {
-  file
-  formato
-  testoAlternativo
+  - idImmagine : Long
+  - file : byte[]
+  - formato : String
+  - testoAlternativo : String
+  + getFile() : byte[]
+  + getFormato() : String
+  + getTestoAlternativo() : String
 }
 class Commento {
   idCommento
