@@ -56,4 +56,3 @@ CommentoControl --> Commento
 BozzaControl --> Bozza
 BozzaControl --> BozzaRepository
 @enduml
-

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Pubblica - H4H</title>
+</head>
+<body>
+<h1>Pubblica un post</h1>
+
+<p th:if="${messaggioErrore != null}" th:text="${messaggioErrore}" role="alert" data-cy="errore-pubblicazione">Errore</p>
+
+<form th:object="${form}" th:action="@{/pubblicazione}" method="post" enctype="multipart/form-data" data-cy="form-pubblicazione">
+    <div>
+        <label for="testo">Testo</label>
+        <textarea th:field="*{testo}" rows="4" data-cy="campo-testo"></textarea>
+    </div>
+    <div>
+        <label for="file">Immagine (facoltativa): formato JPG o PNG, dimensione massima 5 MB</label>
+        <input type="file" id="file" name="file" accept="image/jpeg,image/png" data-cy="campo-file">
+    </div>
+    <div>
+        <button type="submit" data-cy="invia-pubblicazione">Invio</button>
+        <a th:href="@{/home}">Annulla</a>
+    </div>
+</form>
+</body>
+</html>

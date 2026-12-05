@@ -15,7 +15,9 @@ import org.springframework.security.web.SecurityFilterChain;
  * non dal meccanismo di login di Spring Security.
  * Il {@link UserDetailsService} vuoto impedisce a Spring Boot di generare e stampare una password nei log.
  *
- * @h4h-trace UC-ACC-01 UC-ACC-02 REQ-F-ACC-02
+ * Il percorso della pubblicazione (UC-CON-01) è accessibile; la presenza della sessione è verificata dal controller.
+ *
+ * @h4h-trace UC-ACC-01 UC-ACC-02 REQ-F-ACC-02 UC-CON-01 REQ-F-CON-01
  */
 @Configuration
 public class SecurityConfig {
@@ -33,7 +35,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/registrazione", "/login", "/home", "/error").permitAll()
+                .requestMatchers("/registrazione", "/login", "/home", "/error", "/pubblicazione").permitAll()
                 .anyRequest().denyAll());
         return http.build();
     }
