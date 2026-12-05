@@ -9,7 +9,7 @@ skinparam class {
 hide circle
 hide empty members
 
-class PostControl
+class GestoreContenuti <<Facade>>
 class PostRepository {
   + save(post : Post) : Post
   trovaPerId()
@@ -35,7 +35,7 @@ class JDBCMySQLPostImplementor {
   delete()
 }
 
-PostControl ..> PostRepository
+GestoreContenuti ..> PostRepository
 PostRepository o-right- PostStorageImplementor : imp
 PostStorageImplementor <|-- StubPostImplementor
 PostStorageImplementor <|-- JDBCMySQLPostImplementor
