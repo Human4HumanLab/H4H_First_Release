@@ -225,3 +225,4 @@ key,run_id,attempt,created,workflow,event,actor,branch,sha,conclusion,url,task_r
 47445560465-1,47445560465,1,2026-12-04T23:17:46Z,CI,push,rienzidaniele,main,9ef11229c977a227498e177e3481c6ca865f4a6a,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47445560465,,,,
 47506900129-1,47506900129,1,2026-12-05T09:57:47Z,CI,push,rienzidaniele,main,326e2e84954849247509c1e7142dc4a3c6d251a9,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47506900129,,,,
 47507670257-1,47507670257,1,2026-12-05T10:06:43Z,CI,push,rienzidaniele,main,3233a8c6d84835c3e6f2d1b1563dd418a48efcda,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47507670257,,,,
+47508490628-1,47508490628,1,2026-12-05T10:16:11Z,CI,push,rienzidaniele,main,86b205cd54f3feb9a4328ba7c08850016bfac71f,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47508490628,,,,
