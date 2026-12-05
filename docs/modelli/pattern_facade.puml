@@ -16,14 +16,13 @@ class PannelloAdmin
 
 class GestoreContenuti <<Facade>> {
   (ContenutiFacade)
-  + pubblicaPost()
+  + pubblicaPost(autore : Utente, testo : String, file : MultipartFile) : Post
   + modificaPost()
   + eliminaPost()
   + salvaBozza()
   + aggiungiCommento()
 }
 
-class PostControl
 class CommentoControl
 class BozzaControl
 
@@ -39,13 +38,18 @@ Home --> GestoreContenuti
 SchedaProfiloUtente --> GestoreContenuti
 PannelloAdmin --> GestoreContenuti
 
-GestoreContenuti ..> PostControl : <<delegate>>
 GestoreContenuti ..> CommentoControl : <<delegate>>
 GestoreContenuti ..> BozzaControl : <<delegate>>
 
-PostControl --> Post
+GestoreContenuti --> Post : crea
 Post --> Immagine
-PostControl --> PostRepository
+GestoreContenuti --> PostRepository : save
+
+note right of GestoreContenuti
+  Per i post la Facade non delega a un Control:
+  valida, crea Post/Immagine e invoca PostRepository
+  (class_diagram, SD_CON_01).
+end note
 
 CommentoControl --> Commento
 
