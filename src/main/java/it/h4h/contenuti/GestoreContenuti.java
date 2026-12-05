@@ -21,7 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class GestoreContenuti {
 
     static final String CONTENUTO_VUOTO = "Inserire un testo oppure caricare un'immagine";
-    static final String FORMATO_NON_SUPPORTATO = "Formato non supportato: caricare un'immagine in formato JPG o PNG";
+    static final String FORMATO_NON_SUPPORTATO = "Formato Errato";
 
     static final String FORMATO_JPG = "JPG";
     static final String FORMATO_PNG = "PNG";
