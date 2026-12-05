@@ -48,14 +48,15 @@ La tabella seguente riporta i parametri di input, le categorie e le relative sce
 | | | Immagine caricata (singola immagine) | `IM2` | `[property has_img]` |
 | | Formato immagine | Formato supportato (JPG/PNG) | `FI1` | `[if has_img]` |
 | | | Formato non supportato (diverso da JPG/PNG) | `FI2` | `[if has_img] [error]` |
+| | | MIME dichiarato JPG/PNG ma firma dei byte non corrispondente | `FI3` | `[if has_img] [error]` |
 
-> **Nota.** La condizione di utente autenticato è garantita come pre-condizione dalla dipendenza con la Fase 2 (package `Account`). È stata esclusa la distinzione ridondante tra JPG e PNG (accorpata in `FI1`), ottenendo 5 test frame essenziali e coerenti con tutte le combinazioni ammesse.
+> **Nota.** La condizione di utente autenticato è garantita come pre-condizione dalla dipendenza con la Fase 2 (package `Account`). È stata esclusa la distinzione ridondante tra JPG e PNG (accorpata in `FI1`), ottenendo 6 test frame essenziali e coerenti con tutte le combinazioni ammesse.
 
 ---
 
 ## 3. Test Frames and Oracle
 
-Dalla combinazione delle scelte della Category Partition, nel rispetto dei vincoli `[property]`, `[if]` ed `[error]`, derivano i seguenti **5 test frame** univoci con il rispettivo oracolo atteso.
+Dalla combinazione delle scelte della Category Partition, nel rispetto dei vincoli `[property]`, `[if]` ed `[error]`, derivano i seguenti **6 test frame** univoci con il rispettivo oracolo atteso.
 
 | Test frame | Test case | Combinazione di scelte | Oracolo |
 | :--- | :--- | :--- | :--- |
@@ -64,6 +65,7 @@ Dalla combinazione delle scelte della Category Partition, nel rispetto dei vinco
 | `TF-CON-01-03` | `TC-CON-01-03` | `TE1, IM2, FI1` | Il sistema pubblica il post con la sola immagine in formato supportato nel database, mostra un messaggio di conferma e reindirizza alla pagina principale; il post è visibile sul profilo. |
 | `TF-CON-01-04` | `TC-CON-01-04` | `TE2, IM2, FI1` | Il sistema pubblica il post con immagine in formato supportato e didascalia nel database, mostra un messaggio di conferma e reindirizza alla pagina principale; il post è visibile sul profilo. |
 | `TF-CON-01-05` | `TC-CON-01-05` | `TE2, IM2, FI2` | Il metodo `pubblicaPost` solleva `IllegalArgumentException` con messaggio esatto `"Formato Errato"`; `postRepository.save` non viene chiamato. Il controller intercetta l'eccezione, mostra il messaggio e mantiene l'utente sul form senza conservare il file allegato. |
+| `TF-CON-01-06` | `TC-CON-01-06` | `TE2, IM2, FI3` | Il metodo `pubblicaPost` solleva `IllegalArgumentException` con messaggio esatto `"Formato Errato"`; `postRepository.save` non viene chiamato. Il controller intercetta l'eccezione, mostra il messaggio e mantiene l'utente sul form senza conservare il file allegato. |
 ---
 
 ## 4. Test Cases
@@ -99,7 +101,7 @@ Dalla combinazione delle scelte della Category Partition, nel rispetto dei vinco
 | **Pre-condizioni** | L'utente autenticato dispone di una sessione valida nel package `Account` e si trova sulla pagina principale; il database è inizialmente vuoto. |
 | **Dati di input** | Testo: *(vuoto)*. Immagine (file): `paesaggio.jpg` (formato supportato JPG/PNG). |
 | **Flusso di eventi** | 1. Alberto, utente autenticato, dalla pagina principale clicca sul pulsante «Pubblica».<br>2. Il sistema reindirizza Alberto al form di pubblicazione (package `Interfaccia account`).<br>3. Alberto carica l'immagine in formato supportato lasciando vuoto il campo testo.<br>4. Alberto clicca sul pulsante «Invio».<br>5. Il package `Contenuti` verifica che il formato dell'immagine sia supportato e salva il nuovo `Post` con l'`Immagine` nel database. |
-| **Oracolo** | Il sistema pubblica il post con sola immagine nel database, mostra un messaggio di conferma e reindirizza Alberto alla pagina principale; il post risulta visibile sul profilo. |
+| **Oracolo** | Il sistema pubblica il post con sola immagine nel database, mostra un messaggio di conferma e reindirizza Alberto alla pagina principale; il post risulta visibile sul profilo. Il `Post` salvato ha `autore` = utente autenticato, `testo` = `null`, `dataPubblicazione` non nulla e un'`Immagine` con `file` uguale ai byte caricati, `formato` = `"JPG"` (per `image/jpeg`) o `"PNG"` (per `image/png`), `testoAlternativo` = `null`. |
 
 ### TC-CON-01-04: Pubblicazione di un post con immagine supportata e didascalia
 | Campo | Dettaglio |
@@ -110,7 +112,7 @@ Dalla combinazione delle scelte della Category Partition, nel rispetto dei vinco
 | **Pre-condizioni** | L'utente autenticato dispone di una sessione valida nel package `Account` e si trova sulla pagina principale; il database è inizialmente vuoto. |
 | **Dati di input** | Testo: «My View». Immagine (file): `paesaggio.jpg` (formato supportato JPG/PNG). |
 | **Flusso di eventi** | 1. Alberto, utente autenticato, dalla pagina principale clicca sul pulsante «Pubblica».<br>2. Il sistema reindirizza Alberto al form di pubblicazione (package `Interfaccia account`).<br>3. Alberto carica l'immagine in formato supportato e inserisce la didascalia.<br>4. Alberto clicca sul pulsante «Invio».<br>5. Il package `Contenuti` verifica che testo e formato dell'immagine siano validi e salva il nuovo `Post` con l'`Immagine` nel database. |
-| **Oracolo** | Il sistema pubblica il post con immagine e didascalia nel database, mostra un messaggio di conferma e reindirizza Alberto alla pagina principale; il post risulta visibile sul profilo. |
+| **Oracolo** | Il sistema pubblica il post con immagine e didascalia nel database, mostra un messaggio di conferma e reindirizza Alberto alla pagina principale; il post risulta visibile sul profilo. Il `Post` salvato ha `autore` = utente autenticato, `testo` = `My View`, `dataPubblicazione` non nulla e un'`Immagine` con `file` uguale ai byte caricati, `formato` = `"JPG"` (per `image/jpeg`) o `"PNG"` (per `image/png`), `testoAlternativo` = `null`. |
 
 ### TC-CON-01-05: Pubblicazione con file in formato non supportato
 | Campo | Dettaglio |
@@ -122,3 +124,14 @@ Dalla combinazione delle scelte della Category Partition, nel rispetto dei vinco
 | **Dati di input** | Testo: «Appunti della riunione di oggi.». Immagine (file): `documento.pdf` (formato PDF, non supportato). |
 | **Flusso di eventi** | 1. Giuseppe, utente autenticato, dalla pagina principale clicca sul pulsante «Pubblica».<br>2. Il sistema reindirizza Giuseppe al form di pubblicazione (package `Interfaccia account`).<br>3. Giuseppe inserisce una didascalia valida e carica un file in formato non supportato (PDF).<br>4. Giuseppe clicca sul pulsante «Invio».<br>5. Il package `Contenuti` verifica il formato del file caricato e rileva che non corrisponde ai tipi supportati (JPG/PNG). |
 | **Oracolo** | Il metodo `pubblicaPost` solleva `IllegalArgumentException` con messaggio esatto `"Formato Errato"`. `postRepository.save` non viene chiamato. Il controller intercetta l'eccezione, mostra il messaggio e mantiene Giuseppe sul form di pubblicazione senza conservare il file allegato. |
+
+### TC-CON-01-06: Pubblicazione con file mascherato da immagine
+| Campo | Dettaglio |
+| :--- | :--- |
+| **Identificativo** | `TC-CON-01-06` |
+| **Test frame** | `TF-CON-01-06` |
+| **Requisiti verificati** | `REQ-NF-USA-07`; flusso di errore `3b` di `UC-CON-01` |
+| **Pre-condizioni** | L'utente autenticato dispone di una sessione valida nel package `Account`; il database è inizialmente vuoto. |
+| **Dati di input** | Testo: «Foto della gita». File: `foto.jpg` con tipo MIME dichiarato `image/jpeg` ma contenuto PDF (primi byte `25 50 44 46`). |
+| **Flusso di eventi** | 1. L'utente apre il form di pubblicazione.<br>2. Inserisce il testo e carica il file.<br>3. Clicca «Invio».<br>4. Il package `Contenuti` rileva che la firma dei byte non corrisponde al tipo dichiarato. |
+| **Oracolo** | Il metodo `pubblicaPost` solleva `IllegalArgumentException` con messaggio esatto `"Formato Errato"`. `postRepository.save` non viene chiamato. Il controller mostra il messaggio e mantiene l'utente sul form senza conservare il file allegato. |
