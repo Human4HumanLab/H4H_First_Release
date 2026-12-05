@@ -1,5 +1,5 @@
 @startuml ClassDiagram
-' Class diagram — RAD §5.4, esteso per UC-ACC-02
+' Class diagram — RAD §5.4.
 ' Modello del dominio e delle classi applicative coinvolte nell'accesso.
 ' Le firme del contratto di login sono state approvate dal PM il 2026-12-03.
 ' Costruttori e encoder descritti sulla base dei sorgenti e del contratto UC-ACC-02.
@@ -102,6 +102,9 @@ package "Storage" {
     + existsByNickname(nickname : String) : boolean
     + save(utente : Utente) : Utente
   }
+  class PostRepository <<repository>> {
+    + save(post : Post) : Post
+  }
 }
 
 package "Accesso" {
@@ -111,6 +114,14 @@ package "Accesso" {
     + login(email : String, password : String, mantieniAccesso : boolean) : String
   }
   class FormLogin
+}
+
+package "Contenuti" {
+  class GestoreContenuti <<Facade>> {
+    - postRepository : PostRepository
+    + GestoreContenuti(postRepository : PostRepository)
+    + pubblicaPost(autore : Utente, testo : String, file : MultipartFile) : Post
+  }
 }
 
 package "Config" {
@@ -124,6 +135,10 @@ PasswordEncoder <|.. BCryptPasswordEncoder
 SecurityConfig ..> BCryptPasswordEncoder : crea bean
 GestoreUtenti ..> PasswordEncoder : matches / encode
 LoginController ..> GestoreSessione : avviaSessione(utente, persistente)
+GestoreContenuti ..> Utente : autore
+GestoreContenuti ..> Post : crea
+GestoreContenuti ..> PostRepository : save
+PostRepository ..> Post : persiste
 
 class GestoreSessione <<singleton>> {
   + getInstance() : GestoreSessione
@@ -140,9 +155,16 @@ class RelazioneUtente {
   tipo : TipoRelazione
 }
 class Post {
-  idPost
-  testo
-  dataPubblicazione
+  - idPost : Long
+  - testo : String
+  - dataPubblicazione : LocalDateTime
+  - autore : Utente
+  - immagine : Immagine
+  + getIdPost() : Long
+  + getTesto() : String
+  + getDataPubblicazione() : LocalDateTime
+  + getAutore() : Utente
+  + getImmagine() : Immagine
 }
 class Bozza {
   idBozza
@@ -150,10 +172,21 @@ class Bozza {
   dataSalvataggio
 }
 class Immagine {
-  file
-  formato
-  testoAlternativo
+  - idImmagine : Long
+  - file : byte[]
+  - formato : String
+  - testoAlternativo : String
+  + getFile() : byte[]
+  + getFormato() : String
+  + getTestoAlternativo() : String
 }
+
+note right of Immagine
+  formato ∈ {"JPG", "PNG"}
+  file = byte del file caricato, invariati
+  testoAlternativo = null in UC-CON-01
+end note
+
 class Commento {
   idCommento
   testo
@@ -173,8 +206,8 @@ Utente "1" *-down- "0..*" Post
 Utente "1" *-right- "0..*" Bozza
 Post "1" *-down- "0..*" Commento
 Utente "1" -- "0..*" Commento : autore
-Post "0..1" *-- "0..*" Immagine
-Bozza "0..1" *-- "0..*" Immagine
+Post "0..1" *-- "0..1" Immagine
+Bozza "0..1" *-- "0..1" Immagine
 note "{xor}" as XOR
 XOR .. Immagine
 
