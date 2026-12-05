@@ -8,5 +8,6 @@
 | UC-ACC-02 | reviewer | 1 | 4 | 16 | 766409 | 17105 | 0.7451 |
 | UC-CON-01 | implementer | 2 | 2 | 109 | 3392477 | 62667 | 0.1809 |
 | UC-CON-01 | planner | 2 | 2 | 19 | 618443 | 19873 | 0.5062 |
+| UC-CON-01 | reviewer | 1 | 2 | 15 | 885596 | 22067 | 1.0102 |
 
 Costo stimato dal client; il costo reale e' nella pagina Activity di OpenRouter.
