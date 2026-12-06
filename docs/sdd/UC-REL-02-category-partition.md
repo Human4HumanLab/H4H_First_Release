@@ -1,19 +1,19 @@
 # Category Partition — UC-REL-02 (Smettere di seguire un utente / Unfollow)
 
-Fonte degli esiti attesi: `UC-REL-02`, `SC-REL-02.1`, `SC-REL-02.2`, `REQ-F-REL-01`, `REQ-F-REL-02`, `REQ-F-REL-03`, `REQ-NF-USA-03` (non il codice implementato).
+Fonte degli esiti attesi: `docs/rad/UC-REL-02.md` (v1.4.0), `docs/modelli/class_diagram.puml`, `REQ-F-REL-01`, `REQ-F-REL-02`, `REQ-F-REL-03`, `REQ-NF-USA-03` (non il codice implementato).
 Test a livello unit. Mockito solo sui repository (`RelazioneRepository`).
 
 ---
 
 ## 1. Contesto Architetturale e Riferimenti
 
-Dall'analisi congiunta del caso d'uso **UC-REL-02** (*RAD*, v1.2.1), degli scenari (`SC-REL-02.1`, `SC-REL-02.2`), dei requisiti collegati (`REQ-F-REL-01`, `REQ-F-REL-02`, `REQ-F-REL-03`, `REQ-NF-USA-03`) e dell'architettura a tre livelli del sistema:
+Dall'analisi congiunta del caso d'uso **UC-REL-02** (`docs/rad/UC-REL-02.md`, Versione 1.4.0, 25/10/2026), dei requisiti collegati (`REQ-F-REL-01`, `REQ-F-REL-02`, `REQ-F-REL-03`, `REQ-NF-USA-03`), del diagramma delle classi (`docs/modelli/class_diagram.puml`) e dell'architettura a tre livelli del sistema:
 
 - **Flusso tra i componenti:** `SchedaProfilo` (*Interface layer*) $\rightarrow$ `GestoreRelazioni` (*Application logic layer*) $\rightarrow$ `RelazioneRepository` (*Storage layer*), operando sull'entità `RelazioneUtente`.
 - **Unità sotto test:**
   - **Classe:** `GestoreRelazioni` (*Application logic layer*; package `it.h4h.relazioni`)
   - **Metodo:** `public void smettiDiSeguire(Long idRichiedente, Long idTarget)` (`@Transactional`)
-  - **Errore di validazione / esecuzione:** `RelazioneException` con `MotivoRelazione.OPERAZIONE_FALLITA` (mappata in `RelazioniController` sul messaggio `"Impossibile completare l'operazione. Riprova"`)
+  - **Errore di validazione / esecuzione:** `RelazioneException` con `MotivoRelazione.OPERAZIONE_FALLITA` (mappata in `RelazioniController` sul messaggio `"Impossibile completare l'operazione. Riprova"`, come da `docs/rad/UC-REL-02.md` flusso 2.2)
 - **Collaboratori simulati (Mockito):**
   - **`RelazioneRepository`** (*Storage layer*; package `it.h4h.storage`):
     - Lettura: `findByOrigineAndTipo(Utente origine, TipoRelazione tipo)` -> `List<RelazioneUtente>` (filtrando in memoria per `getDestinazione().getIdUtente()` uguale all'ID del target)
@@ -32,14 +32,14 @@ Dall'analisi congiunta del caso d'uso **UC-REL-02** (*RAD*, v1.2.1), degli scena
 ## 2. Regole di Validazione e Dati di Riferimento
 
 ### Regole di validazione
-- **Condizione d'ingresso (`UC-REL-02`, `REQ-F-REL-01`):** l'utente richiedente è autenticato e segue attualmente l'utente target (`RelazioneUtente` attiva con `TipoRelazione.SEGUITO`).
-- **Non reciprocità della relazione (`UC-REL-02`, glossario RAD):** la relazione di following (`RelazioneUtente`) è orientata; l'unfollow dell'utente richiedente verso l'utente target rimuove esclusivamente la relazione orientata verso il target (`delete(relazione)` filtrata per `idUtente` di destinazione) e non altera un'eventuale relazione inversa dell'utente target verso l'utente richiedente.
-- **Assenza di conferma (`UC-REL-02` Note, `REQ-NF-USA-03`):** l'operazione di unfollow è immediata e non richiede passaggi di conferma aggiuntivi.
-- **Messaggio di errore esatto in caso di fallimento (`SC-REL-02.2`, `TC-REL-02` Sez. 2.3–2.4):** `"Impossibile completare l'operazione. Riprova"`.
+- **Condizione d'ingresso (`docs/rad/UC-REL-02.md` v1.4.0, `REQ-F-REL-01`):** l'utente richiedente è autenticato e segue attualmente l'utente target (`RelazioneUtente` attiva con `TipoRelazione.SEGUITO`).
+- **Non reciprocità della relazione (`docs/modelli/class_diagram.puml`, nota su `GestoreRelazioni`):** la relazione di following (`RelazioneUtente`) è orientata; l'unfollow dell'utente richiedente verso l'utente target rimuove esclusivamente la relazione orientata verso il target (`delete(relazione)` filtrata per `idUtente` di destinazione) e non altera un'eventuale relazione inversa (`destinazione -> origine`) dell'utente target verso l'utente richiedente.
+- **Assenza di conferma (`REQ-NF-USA-03`, `docs/rad/UC-REL-02.md` v1.4.0 scenario principale passi 1–3):** l'operazione di unfollow è immediata e non richiede passaggi di conferma aggiuntivi.
+- **Messaggio di errore esatto in caso di fallimento (`docs/rad/UC-REL-02.md` v1.4.0, flusso di errore 2.2):** `"Impossibile completare l'operazione. Riprova"`.
 
 ### Dati di riferimento
-- **Utente richiedente:** `Giuseppe` (`idUtente = 1L`)
-- **Utente target:** `Marianna` (`idUtente = 2L`)
+- **Utente richiedente:** `Giuseppe` (`idUtente = 1L`, impostabile tramite `setIdUtente(1L)`)
+- **Utente target:** `Marianna` (`idUtente = 2L`, impostabile tramite `setIdUtente(2L)`)
 
 ### Esiti ricorrenti
 - **`ES-OK-NON-RECIPROCA`:** rimozione della relazione `RelazioneUtente` (`Giuseppe -> Marianna`) completata tramite `RelazioneRepository.delete(relazione)`; nessuna relazione `Marianna -> Giuseppe` presente; ritorno normale (`void`) senza eccezioni.
@@ -57,7 +57,7 @@ Dall'analisi congiunta del caso d'uso **UC-REL-02** (*RAD*, v1.2.1), degli scena
   - Il target segue a sua volta l'utente richiedente (`RC2`)
 
 ### Ambiente: `RelazioneRepository (esito operazione)`
-- **Esito della rimozione (`UC-REL-02` Passo 2 / Flusso di errore 2.1):**
+- **Esito della rimozione (`docs/rad/UC-REL-02.md` v1.4.0, Passo 2 / Flusso di errore 2.1):**
   - Rimozione completata (`ES1`)
   - Errore di rete durante la rimozione (`ES2`)
   - Malfunzionamento del database durante la rimozione (`ES3`)
@@ -74,7 +74,7 @@ Dall'analisi congiunta del caso d'uso **UC-REL-02** (*RAD*, v1.2.1), degli scena
 
 ## 4. Casi di Test Generati (Test Frames)
 
-| Frame | Scelte | Test Case TCS | Utente richiedente | Utente target | Relazione iniziale (`RelazioneUtente`) | Configurazione `RelazioneRepository` (Mockito) | Esito atteso |
+| Frame | Scelte | Test Case | Utente richiedente | Utente target | Relazione iniziale (`RelazioneUtente`) | Configurazione `RelazioneRepository` (Mockito) | Esito atteso |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `TF-01` | `RC1`, `ES1` | `T-REL-02.1` | Giuseppe (`idUtente = 1L`) | Marianna (`idUtente = 2L`) | Attiva `Giuseppe -> Marianna` (`SEGUITO`); assente `Marianna -> Giuseppe` | `when(relazioneRepository.findByOrigineAndTipo(giuseppe, TipoRelazione.SEGUITO)).thenReturn(List.of(relazioneGiuseppeMarianna))` e `doNothing().when(relazioneRepository).delete(relazioneGiuseppeMarianna)` | `ES-OK-NON-RECIPROCA` |
 | `TF-02` | `RC2`, `ES1` | `T-REL-02.2` | Giuseppe (`idUtente = 1L`) | Marianna (`idUtente = 2L`) | Attive `Giuseppe -> Marianna` (`SEGUITO`) e `Marianna -> Giuseppe` (`SEGUITO`) | `when(relazioneRepository.findByOrigineAndTipo(giuseppe, TipoRelazione.SEGUITO)).thenReturn(List.of(relazioneGiuseppeMarianna))` e `doNothing().when(relazioneRepository).delete(relazioneGiuseppeMarianna)` | `ES-OK-RECIPROCA` |
