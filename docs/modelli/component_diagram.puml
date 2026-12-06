@@ -1,6 +1,7 @@
 @startuml ComponentDiagram
 ' Component diagram H4H - three-tier. Un componente = un file.
 ' Aggiornamento UC-ACC-02: LoginController, risultati ed errori login.
+' Aggiornamento UC-REL-01: RelazioniController, errori relazioni, dipendenze ricerca e feed.
 skinparam shadowing false
 skinparam ArrowColor Black
 skinparam linetype ortho
@@ -47,8 +48,12 @@ rectangle " " as CREL <<colonna>> {
   component Home #FFF2CC
   component SchedaProfilo #FFF2CC
   component ListaUtenti #FFF2CC
+  component RelazioniController #FFF2CC
   component GestoreRelazioni #FFF2CC
   component RelazioneUtente #FFF2CC
+  component TipoRelazione #FFF2CC
+  component RelazioneException #FFF2CC
+  component MotivoRelazione #FFF2CC
   component RelazioneRepository #FFF2CC
 }
 rectangle " " as CBEN <<colonna>> {
@@ -72,20 +77,35 @@ GestoreUtilizzo ....> UtenteRepository
 SchedaProfilo ...> GestoreContenuti
 Impostazioni ...> GestoreUtenti
 Home ...> GestoreUtenti
+Home ...> GestoreRelazioni : getUtentiSeguiti
+Home ...> GestoreSessione : verifica sessione
 Pubblicazione ...> GestoreContenuti
-Home ...> GestoreContenuti
+Home ...> GestoreContenuti : feedSeguiti
 PannelloAdmin ...> GestoreContenuti
 PannelloAdmin ...> GestoreUtenti
 GestoreRelazioni ..> RelazioneUtente
+GestoreRelazioni ..> TipoRelazione
+GestoreRelazioni ..> Utente
+GestoreRelazioni ..> RelazioneException : errore
+RelazioneException ..> MotivoRelazione
+GestoreRelazioni ....> UtenteRepository : findById / findByNicknameContainingIgnoreCase
+RelazioneRepository ..> RelazioneUtente
+RelazioniController ...> GestoreRelazioni
+RelazioniController ....> UtenteRepository : lettura profilo
+RelazioniController ...> GestoreSessione : verifica sessione
+RelazioniController ..> RelazioneException
+RelazioniController ..> MotivoRelazione
 SchedaProfilo ...> GestoreUtenti
+ListaUtenti ...> RelazioniController
 ListaUtenti ...> GestoreRelazioni
 GestoreContenuti ..> Commento
 GestoreContenuti ..> Bozza
 GestoreContenuti ....> PostRepository
 GestoreContenuti ..> Post
+GestoreContenuti ..> Utente
 GestoreRelazioni ....> RelazioneRepository
+SchedaProfilo ...> RelazioniController
 SchedaProfilo ...> GestoreRelazioni
-Accesso ...> LoginController
 Accesso ...> LoginController
 GestoreContenuti ..> Immagine
 GestoreUtilizzo ..> UtilizzoGiornaliero
@@ -106,4 +126,3 @@ legend right
 |<#EADCF4> Amministrazione |
 endlegend
 @enduml
-\n
