@@ -1,0 +1,107 @@
+package it.h4h.relazioni;
+
+import it.h4h.account.Utente;
+import it.h4h.storage.RelazioneRepository;
+import it.h4h.storage.UtenteRepository;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Control delle relazioni tra utenti (UC-REL-01, Fase A): azione «segui» con controlli su esistenza del target,
+ * blocco da parte del target e relazione già attiva; letture di stato per la vista e per il feed.
+ * Il richiedente è passato come parametro (il recupero dalla sessione è responsabilità del livello web).
+ * In caso di rifiuto di {@link #segui(Long, Long)} nulla viene salvato.
+ *
+ * @h4h-trace UC-REL-01 REQ-F-REL-01 REQ-F-REL-04
+ */
+@Service
+public class GestoreRelazioni {
+
+    private final UtenteRepository utenteRepository;
+    private final RelazioneRepository relazioneRepository;
+
+    public GestoreRelazioni(UtenteRepository utenteRepository, RelazioneRepository relazioneRepository) {
+        this.utenteRepository = utenteRepository;
+        this.relazioneRepository = relazioneRepository;
+    }
+
+    /**
+     * Fa seguire al richiedente il target. Crea la sola relazione {@code richiedente -> target} di tipo
+     * {@link TipoRelazione#SEGUITO}; non crea alcuna relazione inversa.
+     *
+     * @param idRichiedente id dell'utente autenticato che segue
+     * @param idTarget id dell'utente da seguire
+     * @return la relazione salvata
+     * @throws RelazioneException con {@link MotivoRelazione#TARGET_INESISTENTE} se il target non esiste,
+     *         {@link MotivoRelazione#UTENTE_BLOCCATO} se il target ha bloccato il richiedente,
+     *         {@link MotivoRelazione#GIA_SEGUITO} se la relazione di seguito è già presente
+     */
+    @Transactional
+    public RelazioneUtente segui(Long idRichiedente, Long idTarget) {
+        Utente target = utenteRepository.findById(idTarget)
+                .orElseThrow(() -> new RelazioneException(MotivoRelazione.TARGET_INESISTENTE));
+        Utente richiedente = utenteRepository.findById(idRichiedente).orElseThrow();
+        if (relazioneRepository.existsByOrigineAndDestinazioneAndTipo(target, richiedente, TipoRelazione.BLOCCATO)) {
+            throw new RelazioneException(MotivoRelazione.UTENTE_BLOCCATO);
+        }
+        if (relazioneRepository.existsByOrigineAndDestinazioneAndTipo(richiedente, target, TipoRelazione.SEGUITO)) {
+            throw new RelazioneException(MotivoRelazione.GIA_SEGUITO);
+        }
+        return relazioneRepository.save(new RelazioneUtente(TipoRelazione.SEGUITO, richiedente, target));
+    }
+
+    /**
+     * Indica se il richiedente segue il target (stato per il bottone «Segui» / «Segui già»). Sola lettura.
+     *
+     * @param idRichiedente id dell'utente autenticato
+     * @param idTarget id dell'utente osservato
+     * @return {@code true} se esiste la relazione {@code richiedente -> target} di tipo SEGUITO
+     */
+    @Transactional(readOnly = true)
+    public boolean staSeguendo(Long idRichiedente, Long idTarget) {
+        Optional<Utente> richiedente = utenteRepository.findById(idRichiedente);
+        Optional<Utente> target = utenteRepository.findById(idTarget);
+        if (richiedente.isEmpty() || target.isEmpty()) {
+            return false;
+        }
+        return relazioneRepository.existsByOrigineAndDestinazioneAndTipo(
+                richiedente.get(), target.get(), TipoRelazione.SEGUITO);
+    }
+
+    /**
+     * Indica se il target ha bloccato il richiedente (flusso 3b di UC-REL-01). Sola lettura.
+     *
+     * @param idRichiedente id dell'utente autenticato
+     * @param idTarget id dell'utente osservato
+     * @return {@code true} se esiste la relazione {@code target -> richiedente} di tipo BLOCCATO
+     */
+    @Transactional(readOnly = true)
+    public boolean isBloccatoDa(Long idRichiedente, Long idTarget) {
+        Optional<Utente> richiedente = utenteRepository.findById(idRichiedente);
+        Optional<Utente> target = utenteRepository.findById(idTarget);
+        if (richiedente.isEmpty() || target.isEmpty()) {
+            return false;
+        }
+        return relazioneRepository.existsByOrigineAndDestinazioneAndTipo(
+                target.get(), richiedente.get(), TipoRelazione.BLOCCATO);
+    }
+
+    /**
+     * Utenti seguiti dal richiedente, per la composizione del feed (REQ-REL-01(3)). Sola lettura.
+     *
+     * @param idRichiedente id dell'utente autenticato
+     * @return utenti destinazione delle relazioni SEGUITO del richiedente; lista vuota se non ne segue nessuno
+     */
+    @Transactional(readOnly = true)
+    public List<Utente> getUtentiSeguiti(Long idRichiedente) {
+        Optional<Utente> richiedente = utenteRepository.findById(idRichiedente);
+        if (richiedente.isEmpty()) {
+            return List.of();
+        }
+        return relazioneRepository.findByOrigineAndTipo(richiedente.get(), TipoRelazione.SEGUITO).stream()
+                .map(RelazioneUtente::getDestinazione)
+                .toList();
+    }
+}
