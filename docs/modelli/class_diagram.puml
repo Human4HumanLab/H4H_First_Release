@@ -107,7 +107,7 @@ package "Storage" {
   }
   class PostRepository <<repository>> {
     + save(post : Post) : Post
-    + findByAutoreInOrderByDataPubblicazioneAsc(autori : List<Utente>) : List<Post>
+    + findByAutoreInOrderByDataPubblicazioneDesc(autori : List<Utente>) : List<Post>
   }
   class RelazioneRepository <<repository>> {
     + existsByOrigineAndDestinazioneAndTipo(origine : Utente, destinazione : Utente, tipo : TipoRelazione) : boolean
@@ -331,8 +331,8 @@ note right of GestoreContenuti
   Costruttore effettivo: GestoreContenuti(PostRepository).
   feedSeguiti(List<Utente>) restituisce [] senza invocare
   PostRepository se seguiti e' vuota; altrimenti chiama
-  PostRepository.findByAutoreInOrderByDataPubblicazioneAsc(seguiti)
-  (ordine cronologico crescente: dal piu' vecchio al piu' recente).
+  PostRepository.findByAutoreInOrderByDataPubblicazioneDesc(seguiti)
+  (ordine cronologico inverso/decrescente: dal piu' recente al piu' vecchio).
 end note
 
 note bottom of RelazioniController
