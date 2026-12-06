@@ -148,3 +148,4 @@ key,created,branch,sha,alert_status,coverage,bugs,vulnerabilities,code_smells,se
 47682444912-1,2026-12-06T17:59:39Z,main,70adef2d15f6aa37ab7b4ae0db3215bb6d9ef1e8,,,0,0,0,0,0.0,94
 47683013497-1,2026-12-06T18:04:57Z,uc-rel-02-smetti-di-seguire,7241323b73857f88e450b1b8cb5cd58ac19f2ec6,,,0,0,0,0,0.0,94
 47683325473-1,2026-12-06T18:07:55Z,uc-rel-02-smetti-di-seguire,7241323b73857f88e450b1b8cb5cd58ac19f2ec6,,,0,0,0,0,0.0,94
+47688349702-1,2026-12-06T18:56:54Z,main,ff774d6cd9f94b5cbd23e91006a283dd7e52c0f4,,,0,0,0,0,0.0,94
