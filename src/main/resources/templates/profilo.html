@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Profilo - H4H</title>
+</head>
+<body>
+<h1>Profilo</h1>
+
+<p th:if="${messaggioErrore != null}" th:text="${messaggioErrore}" role="alert" data-cy="errore-profilo">Errore</p>
+
+<div th:if="${profilo != null}">
+    <p th:text="${profilo.nickname}" data-cy="profilo-nickname">nickname</p>
+
+    <div th:if="${mostraSegui}">
+        <button th:if="${staSeguendo}" type="button" disabled data-cy="bottone-segui-gia">Segui già</button>
+        <form th:unless="${staSeguendo}" th:action="@{/profilo/{id}/segui(id=${profilo.idUtente})}" method="post" data-cy="form-segui">
+            <button type="submit" data-cy="bottone-segui">Segui</button>
+        </form>
+    </div>
+</div>
+
+<p><a th:href="@{/home}" data-cy="link-home">Home</a></p>
+</body>
+</html>
