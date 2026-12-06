@@ -29,3 +29,4 @@ ts,run_id,workflow,role,prompt_id,variant,task_ref,model_configured,model_seen,o
 2026-12-05T12:32:44Z,47520166411,piano.yml,planner,PRM-01,A,issue#6,anthropic/claude-sonnet-5.5,anthropic/claude-sonnet-5.5,skipped,success,3,10143,4,1201,51602,7353,58959,0.875,25803,0.109,24,0,0.0355607
 2026-12-06T00:54:02Z,47590004574,piano.yml,planner,PRM-01,A,issue#6,anthropic/claude-sonnet-5.5,anthropic/claude-sonnet-5.5,skipped,success,11,114500,20,18358,395969,64171,460160,0.861,25803,0.205,24,0,0.3836444
 2026-12-06T00:53:57Z,47590169410,piano.yml,planner,PRM-01,A,issue#6,anthropic/claude-sonnet-5.5,anthropic/claude-sonnet-5.5,skipped,success,1,280,0,0,0,0,0,,0,,24,0,0
+2026-12-06T00:59:12Z,47590440420,piano.yml,planner,PRM-01,A,issue#6,anthropic/claude-sonnet-5.5,anthropic/claude-sonnet-5.5,skipped,success,20,137329,28,22546,603431,40407,643866,0.937,25803,0.146,24,0,0.3868766
