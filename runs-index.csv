@@ -285,3 +285,4 @@ key,run_id,attempt,created,workflow,event,actor,branch,sha,conclusion,url,task_r
 47663814472-1,47663814472,1,2026-12-06T14:56:18Z,Agente su richiesta,issue_comment,claude[bot],main,78d1461eaad95ab1a8909e10f3ea281e9a2054cb,skipped,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47663814472,,,,
 47663340469-1,47663340469,1,2026-12-06T14:51:26Z,Agente revisore,pull_request,Kouros081,uc-rel-01-segui,1238d9b0422f8bae7961650f21df1d7fd1cc46d5,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47663340469,pr#10,6,10,UC-REL-01
 47664520469-1,47664520469,1,2026-12-06T15:03:14Z,CI,push,Kouros081,main,c13dd9c21a814e3f9d60d2910cea864b4deb071b,cancelled,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47664520469,,,,
+47664559123-1,47664559123,1,2026-12-06T15:03:36Z,CI,push,lucageneroso,main,c4fea1f3c829d44789ade302619b51261c5ec5e9,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47664559123,,,,
