@@ -47,7 +47,6 @@ package "Account" {
     + Utente() <<protected, JPA>>
     + Utente(nickname : String, nome : String, cognome : String, impostazioni : ImpostazioniUtente)
     + getIdUtente() : Long
-    + setIdUtente(idUtente : Long) : void
     + getNickname() : String
     + getNome() : String
     + getCognome() : String
