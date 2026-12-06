@@ -27,4 +27,5 @@ ts,run_id,workflow,role,prompt_id,variant,task_ref,model_configured,model_seen,o
 2026-12-05T11:23:37Z,47513904806,revisione.yml,reviewer,PRM-04,A,pr#9,anthropic/claude-opus-5.5,anthropic/claude-opus-5.5,skipped,success,15,189608,28,22067,803985,81583,885596,0.908,27681,0.25,24,0,1.010164
 2026-12-05T12:32:32Z,47520019121,piano.yml,planner,PRM-01,A,issue#6,anthropic/claude-sonnet-5.5,anthropic/claude-sonnet-5.5,skipped,success,11,90474,18,15636,317107,61001,378126,0.839,25803,0.175,24,0,0.3406092
 2026-12-05T12:32:44Z,47520166411,piano.yml,planner,PRM-01,A,issue#6,anthropic/claude-sonnet-5.5,anthropic/claude-sonnet-5.5,skipped,success,3,10143,4,1201,51602,7353,58959,0.875,25803,0.109,24,0,0.0355607
+2026-12-06T00:54:02Z,47590004574,piano.yml,planner,PRM-01,A,issue#6,anthropic/claude-sonnet-5.5,anthropic/claude-sonnet-5.5,skipped,success,11,114500,20,18358,395969,64171,460160,0.861,25803,0.205,24,0,0.3836444
 2026-12-06T00:53:57Z,47590169410,piano.yml,planner,PRM-01,A,issue#6,anthropic/claude-sonnet-5.5,anthropic/claude-sonnet-5.5,skipped,success,1,280,0,0,0,0,0,,0,,24,0,0
