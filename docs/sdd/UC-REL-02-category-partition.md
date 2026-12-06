@@ -1,13 +1,13 @@
 # Category Partition — UC-REL-02 (Smettere di seguire un utente / Unfollow)
 
-Fonte degli esiti attesi: `docs/rad/UC-REL-02.md` (v1.4.0), `docs/modelli/class_diagram.puml`, `REQ-F-REL-01`, `REQ-F-REL-02`, `REQ-F-REL-03`, `REQ-NF-USA-03` (non il codice implementato).
+Fonte degli esiti attesi: `docs/rad/UC-REL-02.md` (v1.4.0), `docs/modelli/class_diagram.puml`, `REQ-F-REL-02`, `REQ-NF-USA-03` (e `REQ-F-REL-01` per la precondizione di seguito; non il codice implementato).
 Test a livello unit. Mockito solo sui repository (`UtenteRepository`, `RelazioneRepository`).
 
 ---
 
 ## 1. Contesto Architetturale e Riferimenti
 
-Dall'analisi congiunta del caso d'uso **UC-REL-02** (`docs/rad/UC-REL-02.md`, Versione 1.4.0, 25/10/2026), dei requisiti collegati (`REQ-F-REL-01`, `REQ-F-REL-02`, `REQ-F-REL-03`, `REQ-NF-USA-03`), del diagramma delle classi (`docs/modelli/class_diagram.puml`) e dell'architettura a tre livelli del sistema:
+Dall'analisi congiunta del caso d'uso **UC-REL-02** (`docs/rad/UC-REL-02.md`, Versione 1.4.0, 25/10/2026), dei requisiti pertinenti (`REQ-F-REL-02`, `REQ-NF-USA-03`, e `REQ-F-REL-01` per la precondizione), del diagramma delle classi (`docs/modelli/class_diagram.puml`) e dell'architettura a tre livelli del sistema:
 
 - **Flusso tra i componenti:** `SchedaProfilo` (*Interface layer*) $\rightarrow$ `GestoreRelazioni` (*Application logic layer*) $\rightarrow$ `UtenteRepository` / `RelazioneRepository` (*Storage layer*), operando sull'entità `RelazioneUtente`.
 - **Package Java e tipi di riferimento:**
@@ -43,7 +43,7 @@ Dall'analisi congiunta del caso d'uso **UC-REL-02** (`docs/rad/UC-REL-02.md`, Ve
 ## 2. Regole di Validazione e Dati di Riferimento
 
 ### Regole di validazione
-- **Condizione d'ingresso e casi di frontiera (`docs/rad/UC-REL-02.md` v1.4.0, `docs/modelli/class_diagram.puml`, `REQ-F-REL-01`):** l'utente richiedente è autenticato e segue attualmente l'utente target (`RelazioneUtente` attiva con `TipoRelazione.SEGUITO`). Qualora l'utente richiedente o l'utente target non risulti presente tramite `UtenteRepository.findById(Long)` (`B1`), oppure non esista una relazione `SEGUITO` attiva verso il target (`B2`), il metodo `smettiDiSeguire` termina normalmente (`void`) senza sollevare eccezioni e senza invocare `RelazioneRepository.delete`.
+- **Condizione d'ingresso e casi di frontiera (`docs/rad/UC-REL-02.md` v1.4.0, `docs/modelli/class_diagram.puml`, `REQ-F-REL-01`, `REQ-F-REL-02`):** l'utente richiedente è autenticato e segue attualmente l'utente target (`RelazioneUtente` attiva con `TipoRelazione.SEGUITO`). Qualora l'utente richiedente o l'utente target non risulti presente tramite `UtenteRepository.findById(Long)` (`B1`), oppure non esista una relazione `SEGUITO` attiva verso il target (`B2`), il metodo `smettiDiSeguire` termina normalmente (`void`) senza sollevare eccezioni e senza invocare `RelazioneRepository.delete`.
 - **Non reciprocità della relazione (`docs/modelli/class_diagram.puml`, nota su `GestoreRelazioni`):** la relazione di following (`RelazioneUtente`) è orientata; l'unfollow dell'utente richiedente verso l'utente target rimuove esclusivamente la relazione orientata verso il target (`delete(relazione)` filtrata per `idUtente` di destinazione) e non altera un'eventuale relazione inversa (`destinazione -> origine`) dell'utente target verso l'utente richiedente.
 - **Assenza di conferma (`REQ-NF-USA-03`, `docs/rad/UC-REL-02.md` v1.4.0 scenario principale passi 1–3):** l'operazione di unfollow è immediata e non richiede passaggi di conferma aggiuntivi.
 - **Messaggio di errore esatto in caso di fallimento (`docs/rad/UC-REL-02.md` v1.4.0, flusso di errore 2.2):** `"Impossibile completare l'operazione. Riprova"`.
