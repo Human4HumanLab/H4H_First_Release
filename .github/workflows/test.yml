@@ -94,13 +94,26 @@ jobs:
               return;
             }
 
-            const className = scope.match(/\b([A-Z][A-Za-z0-9_$]*)\.java\b/)?.[1];
-            const methodName = scope.match(/Metodo\s+richiesto:\s*[\s\S]*?\b([a-z][A-Za-z0-9_$]*)\s*\(/i)?.[1];
-            if (!className || !methodName) {
+            // Uno o più target: ogni riga "Metodo richiesto:" è associata all'ultima riga "File Java:" che la precede.
+            const targets = [];
+            let curClass = null;
+            for (const line of scope.split(/\r?\n/)) {
+              const f = line.match(/File\s+Java:.*?\b([A-Z][A-Za-z0-9_$]*)\.java\b/i);
+              if (f) { curClass = f[1]; continue; }
+              const m = line.match(/Metodo\s+richiesto:\s*([a-z][A-Za-z0-9_$]*)\s*\(/i);
+              if (m && curClass) targets.push(`${curClass}.${m[1]}`);
+            }
+            if (targets.length === 0) {
+              // compatibilità con le issue vecchie (un solo file e un solo metodo)
+              const className = scope.match(/\b([A-Z][A-Za-z0-9_$]*)\.java\b/)?.[1];
+              const methodName = scope.match(/Metodo\s+richiesto:\s*[\s\S]*?\b([a-z][A-Za-z0-9_$]*)\s*\(/i)?.[1];
+              if (className && methodName) targets.push(`${className}.${methodName}`);
+            }
+            if (targets.length === 0) {
               core.setFailed(`Issue #${issue.number}: impossibile ricavare classe e metodo target dal campo "Ambito". Specificare un file Java e una riga "Metodo richiesto". Nessun test generato.`);
               return;
             }
-            const target = `${className}.${methodName}`;
+            const target = [...new Set(targets)].join(",");
 
             core.setOutput("issue_number", String(issue.number));
             core.setOutput("issue_title", issue.title || "");
@@ -397,17 +410,20 @@ jobs:
             echo "Nessun test Java generato: trasferimento bloccato." >&2
             exit 1
           fi
-          expected_class="${EXPECTED_TARGET%%.*}"
-          expected_method="${EXPECTED_TARGET##*.}"
+          IFS=',' read -ra targets <<< "$EXPECTED_TARGET"
           mapfile -t java_tests < <(find "$test_dir" -type f -name '*.java' -print)
           if [ "${#java_tests[@]}" -eq 0 ]; then
             echo "Nessun file Java di test trovato." >&2
             exit 1
           fi
           for java_file in "${java_tests[@]}"; do
-            if ! grep -Fq -- "$expected_class" "$java_file" ||
-               ! grep -Eq -- "\\.${expected_method}[[:space:]]*\\(" "$java_file"; then
-              echo "File di test non coerente con il target $EXPECTED_TARGET: $java_file" >&2
+            ok=0
+            for t in "${targets[@]}"; do
+              c="${t%%.*}"; m="${t##*.}"
+              if grep -Fq -- "$c" "$java_file" && grep -Eq -- "\\.${m}[[:space:]]*\\(" "$java_file"; then ok=1; break; fi
+            done
+            if [ "$ok" -ne 1 ]; then
+              echo "File di test non coerente con i target $EXPECTED_TARGET: $java_file" >&2
               exit 1
             fi
           done
