@@ -5,6 +5,7 @@ import it.h4h.storage.PostRepository;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,8 +15,9 @@ import org.springframework.web.multipart.MultipartFile;
  * Facade della pubblicazione di contenuti (UC-CON-01). Valida il contenuto (testo e/o immagine),
  * controlla che l'immagine sia JPG o PNG (verifica del tipo MIME dichiarato e della firma dei byte)
  * e persiste il {@link Post} associato all'autore. In caso di errore non salva nulla.
+ * Compone inoltre il feed Home con i soli post degli utenti seguiti (UC-REL-01).
  *
- * @h4h-trace UC-CON-01 SD_CON_01 REQ-F-CON-01 REQ-NF-USA-07
+ * @h4h-trace UC-CON-01 SD_CON_01 REQ-F-CON-01 REQ-NF-USA-07 UC-REL-01 REQ-F-REL-03 REQ-NF-FUN-01
  */
 @Service
 public class GestoreContenuti {
@@ -54,6 +56,21 @@ public class GestoreContenuti {
         }
         Immagine immagine = immagineAssente ? null : creaImmagine(file);
         return postRepository.save(new Post(autore, testoNormalizzato, immagine));
+    }
+
+    /**
+     * Composizione del feed Home (UC-REL-01): post dei soli utenti seguiti, dal più recente al più vecchio.
+     * Se la lista è vuota restituisce lista vuota senza interrogare il repository.
+     *
+     * @param seguiti utenti seguiti dal richiedente (può essere vuota)
+     * @return post degli utenti indicati in ordine cronologico inverso; lista vuota se {@code seguiti} è vuota
+     */
+    @Transactional(readOnly = true)
+    public List<Post> feedSeguiti(List<Utente> seguiti) {
+        if (seguiti == null || seguiti.isEmpty()) {
+            return List.of();
+        }
+        return postRepository.findByAutoreInOrderByDataPubblicazioneDesc(seguiti);
     }
 
     private static Immagine creaImmagine(MultipartFile file) {

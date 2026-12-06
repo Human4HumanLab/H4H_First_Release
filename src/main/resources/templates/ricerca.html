@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Ricerca - H4H</title>
+</head>
+<body>
+<h1>Ricerca utenti</h1>
+
+<form th:action="@{/ricerca}" method="get" data-cy="form-ricerca">
+    <label for="campo-ricerca">Nickname</label>
+    <input type="text" id="campo-ricerca" name="q" th:value="${query}" data-cy="campo-ricerca">
+    <button type="submit" data-cy="bottone-ricerca">Cerca</button>
+</form>
+
+<p th:if="${messaggioRicerca != null}" th:text="${messaggioRicerca}" role="status" data-cy="nessun-risultato">Nessun risultato.</p>
+
+<ul th:if="${!risultati.isEmpty()}" data-cy="lista-risultati">
+    <li th:each="utente : ${risultati}">
+        <a th:href="@{/profilo/{id}(id=${utente.idUtente})}" th:text="${utente.nickname}" data-cy="risultato-ricerca">nickname</a>
+    </li>
+</ul>
+
+<p><a th:href="@{/home}" data-cy="link-home">Home</a></p>
+</body>
+</html>

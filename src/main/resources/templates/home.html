@@ -11,5 +11,19 @@
 <p th:if="${messaggioSuccesso != null}" th:text="${messaggioSuccesso}" role="status" data-cy="conferma-pubblicazione">Post pubblicato.</p>
 
 <p><a th:href="@{/pubblicazione}" data-cy="bottone-pubblica">Pubblica</a></p>
+
+<form th:action="@{/ricerca}" method="get" data-cy="form-ricerca">
+    <label for="campo-ricerca">Cerca utente per nickname</label>
+    <input type="text" id="campo-ricerca" name="q" data-cy="campo-ricerca">
+    <button type="submit" data-cy="bottone-ricerca">Cerca</button>
+</form>
+
+<section data-cy="feed">
+    <article th:each="post : ${feed}" data-cy="feed-post">
+        <p data-cy="feed-autore" th:text="${post.autore.nickname}">autore</p>
+        <p th:if="${post.testo != null}" data-cy="feed-testo" th:text="${post.testo}">testo</p>
+        <p data-cy="feed-data" th:text="${#temporals.format(post.dataPubblicazione, 'dd/MM/yyyy HH:mm')}">data</p>
+    </article>
+</section>
 </body>
 </html>

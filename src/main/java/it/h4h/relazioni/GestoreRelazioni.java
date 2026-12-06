@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
  * Il richiedente è passato come parametro (il recupero dalla sessione è responsabilità del livello web).
  * In caso di rifiuto di {@link #segui(Long, Long)} nulla viene salvato.
  *
- * @h4h-trace UC-REL-01 REQ-F-REL-01 REQ-F-REL-04
+ * @h4h-trace UC-REL-01 REQ-F-REL-01 REQ-F-REL-04 REQ-F-REL-05
  */
 @Service
 public class GestoreRelazioni {
@@ -86,6 +86,29 @@ public class GestoreRelazioni {
         }
         return relazioneRepository.existsByOrigineAndDestinazioneAndTipo(
                 target.get(), richiedente.get(), TipoRelazione.BLOCCATO);
+    }
+
+    /**
+     * Cerca gli utenti per nickname (UC-REL-01, flussi 1a/1b). Esclude gli utenti che hanno bloccato il richiedente
+     * (relazioni BLOCCATO con destinazione il richiedente). Sola lettura: nessuna relazione viene salvata.
+     *
+     * @param idRichiedente id dell'utente autenticato che effettua la ricerca
+     * @param query testo cercato nel nickname, senza distinzione tra maiuscole e minuscole
+     * @return utenti corrispondenti non bloccanti; lista vuota se non ce ne sono o se il richiedente non esiste
+     */
+    @Transactional(readOnly = true)
+    public List<Utente> cercaUtenti(Long idRichiedente, String query) {
+        Optional<Utente> richiedente = utenteRepository.findById(idRichiedente);
+        if (richiedente.isEmpty()) {
+            return List.of();
+        }
+        List<Utente> bloccanti = relazioneRepository.findByDestinazioneAndTipo(richiedente.get(), TipoRelazione.BLOCCATO)
+                .stream()
+                .map(RelazioneUtente::getOrigine)
+                .toList();
+        return utenteRepository.findByNicknameContainingIgnoreCase(query).stream()
+                .filter(candidato -> !bloccanti.contains(candidato))
+                .toList();
     }
 
     /**
