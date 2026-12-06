@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<body>
+<!-- Avviso del limite d'uso giornaliero (UC-BEN-01, REQ-BEN-01(2), forma minima). Non bloccante. -->
+<div th:fragment="benessere">
+    <meta th:if="${_csrf != null}" name="_csrf" th:content="${_csrf.token}">
+    <meta th:if="${_csrf != null}" name="_csrf_header" th:content="${_csrf.headerName}">
+    <div role="status" data-cy="avviso-limite" hidden>Hai raggiunto il limite di utilizzo giornaliero che hai impostato.</div>
+    <script>
+        (function () {
+            var INTERVALLO_MS = 60000;
+            var banner = document.querySelector('[data-cy="avviso-limite"]');
+            var tokenMeta = document.querySelector('meta[name="_csrf"]');
+            var headerMeta = document.querySelector('meta[name="_csrf_header"]');
+            var timer = null;
+
+            function invia() {
+                if (document.visibilityState !== 'visible') {
+                    return;
+                }
+                var headers = {};
+                if (tokenMeta && headerMeta) {
+                    headers[headerMeta.content] = tokenMeta.content;
+                }
+                fetch('/benessere/minuto', {method: 'POST', headers: headers, credentials: 'same-origin'})
+                    .then(function (risposta) {
+                        if (risposta.status === 401) {
+                            clearInterval(timer);
+                            return null;
+                        }
+                        return risposta.ok ? risposta.json() : null;
+                    })
+                    .then(function (dati) {
+                        if (dati && dati.limiteRaggiunto) {
+                            banner.hidden = false;
+                        }
+                    })
+                    .catch(function () {
+                        // Errore di rete: il conteggio riprova al ciclo successivo.
+                    });
+            }
+
+            timer = setInterval(invia, INTERVALLO_MS);
+        })();
+    </script>
+</div>
+</body>
+</html>

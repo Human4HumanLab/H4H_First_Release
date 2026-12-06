@@ -1,0 +1,147 @@
+package it.h4h.bendig;
+
+import it.h4h.account.GestoreSessione;
+import it.h4h.account.Utente;
+import it.h4h.storage.UtenteRepository;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Map;
+import java.util.Optional;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+/**
+ * Interfaccia del limite d'uso giornaliero (UC-BEN-01): pagina «Impostazioni» e endpoint di conteggio
+ * dei minuti usato dallo script del frammento di avviso. Delega a {@link GestoreUtilizzo}.
+ * Richiede un utente in sessione: la pagina reindirizza al login, l'endpoint risponde 401.
+ * Utente e limite sono sempre ricaricati dal repository tramite l'id dell'utente in sessione.
+ *
+ * @h4h-trace UC-BEN-01 REQ-F-BEN-01
+ */
+@Controller
+public class BenessereController {
+
+    static final String PERCORSO_IMPOSTAZIONI = "/impostazioni";
+    static final String VISTA_IMPOSTAZIONI = "impostazioni";
+    static final String PERCORSO_LOGIN = "redirect:/login";
+    static final String REDIRECT_IMPOSTAZIONI = "redirect:/impostazioni";
+    static final String PERCORSO_MINUTO = "/benessere/minuto";
+    static final ZoneId FUSO_ORARIO = ZoneId.of("Europe/Rome");
+    static final String CONFERMA_RIMOZIONE = "rimozione";
+
+    static final String MESSAGGIO_SALVATO = "Limite salvato.";
+    static final String MESSAGGIO_RIMOSSO = "Limite rimosso.";
+    static final String MESSAGGIO_VALIDAZIONE =
+            "Durata non valida: scegli un valore tra 5 minuti e 20 ore, a multipli di 5 minuti.";
+    static final String MESSAGGIO_PERSISTENZA = "Impossibile salvare il limite. Riprova.";
+
+    private final GestoreUtilizzo gestoreUtilizzo;
+    private final UtenteRepository utenteRepository;
+
+    public BenessereController(GestoreUtilizzo gestoreUtilizzo, UtenteRepository utenteRepository) {
+        this.gestoreUtilizzo = gestoreUtilizzo;
+        this.utenteRepository = utenteRepository;
+    }
+
+    @GetMapping(PERCORSO_IMPOSTAZIONI)
+    public String apriImpostazioni(
+            @RequestParam(name = "conferma", required = false) String conferma,
+            Model model) {
+        Optional<Utente> utente = utenteCorrente();
+        if (utente.isEmpty()) {
+            return PERCORSO_LOGIN;
+        }
+        popolaModello(utente.get(), model);
+        model.addAttribute("confermaRimozione", CONFERMA_RIMOZIONE.equals(conferma));
+        return VISTA_IMPOSTAZIONI;
+    }
+
+    @PostMapping(PERCORSO_IMPOSTAZIONI)
+    public String aggiornaLimite(
+            @RequestParam(name = "azione", required = false) String azione,
+            @RequestParam(name = "minuti", required = false) String minuti,
+            Model model) {
+        Optional<Utente> utente = utenteCorrente();
+        if (utente.isEmpty()) {
+            return PERCORSO_LOGIN;
+        }
+        AzioneLimite azioneLimite = parseAzione(azione);
+        if (azioneLimite == null) {
+            return REDIRECT_IMPOSTAZIONI;
+        }
+        EsitoLimite esito = gestoreUtilizzo.gestisciLimite(utente.get(), azioneLimite, parseMinuti(minuti));
+        popolaModello(utente.get(), model);
+        String messaggio = messaggio(esito);
+        if (messaggio != null) {
+            model.addAttribute("messaggioEsito", messaggio);
+            model.addAttribute("esitoErrore", esito == EsitoLimite.ERRORE_VALIDAZIONE
+                    || esito == EsitoLimite.ERRORE_PERSISTENZA);
+        }
+        return VISTA_IMPOSTAZIONI;
+    }
+
+    @PostMapping(PERCORSO_MINUTO)
+    public ResponseEntity<Map<String, Boolean>> registraMinuto() {
+        Optional<Utente> utente = utenteCorrente();
+        if (utente.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        boolean raggiunto = gestoreUtilizzo.registraMinuto(utente.get(), LocalDate.now(FUSO_ORARIO));
+        return ResponseEntity.ok(Map.of("limiteRaggiunto", raggiunto));
+    }
+
+    /** Ricarica l'utente della sessione dal repository; vuoto se la sessione manca o l'utente non esiste più. */
+    private Optional<Utente> utenteCorrente() {
+        Utente sessione = GestoreSessione.getInstance().getUtenteSessione();
+        if (sessione == null) {
+            return Optional.empty();
+        }
+        return utenteRepository.findById(sessione.getIdUtente());
+    }
+
+    private void popolaModello(Utente utente, Model model) {
+        model.addAttribute("limite", gestoreUtilizzo.recuperaLimite(utente));
+        model.addAttribute("minutiMinimi", GestoreUtilizzo.MINUTI_MINIMI);
+        model.addAttribute("minutiMassimi", GestoreUtilizzo.MINUTI_MASSIMI);
+        model.addAttribute("passoMinuti", GestoreUtilizzo.PASSO_MINUTI);
+    }
+
+    private static AzioneLimite parseAzione(String azione) {
+        if (azione == null) {
+            return null;
+        }
+        try {
+            return AzioneLimite.valueOf(azione.trim());
+        } catch (IllegalArgumentException errore) {
+            return null;
+        }
+    }
+
+    /** Valori non numerici diventano {@code null}, che la validazione di {@link GestoreUtilizzo} rifiuta. */
+    private static Integer parseMinuti(String minuti) {
+        if (minuti == null || minuti.isBlank()) {
+            return null;
+        }
+        try {
+            return Integer.valueOf(minuti.trim());
+        } catch (NumberFormatException errore) {
+            return null;
+        }
+    }
+
+    /** Messaggio per l'esito; {@code null} per l'annullamento, che non mostra alcun messaggio. */
+    private static String messaggio(EsitoLimite esito) {
+        return switch (esito) {
+            case LIMITE_SALVATO -> MESSAGGIO_SALVATO;
+            case LIMITE_RIMOSSO -> MESSAGGIO_RIMOSSO;
+            case OPERAZIONE_ANNULLATA -> null;
+            case ERRORE_VALIDAZIONE -> MESSAGGIO_VALIDAZIONE;
+            case ERRORE_PERSISTENZA -> MESSAGGIO_PERSISTENZA;
+        };
+    }
+}

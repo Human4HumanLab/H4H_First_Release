@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Impostazioni - H4H</title>
+</head>
+<body>
+<h1>Impostazioni</h1>
+
+<p th:if="${messaggioEsito != null}" th:text="${messaggioEsito}"
+   th:attr="role=${esitoErrore} ? 'alert' : 'status'" data-cy="esito-limite">Esito</p>
+
+<section>
+    <h2>Limite d'uso giornaliero</h2>
+    <p th:if="${limite == null}">Nessun limite impostato</p>
+    <p th:unless="${limite == null}" th:text="'Limite attuale: ' + ${limite} + ' minuti'">Limite attuale</p>
+
+    <form th:action="@{/impostazioni}" method="post">
+        <div>
+            <label for="campo-limite">Durata in minuti (da 5 a 1200, a multipli di 5)</label>
+            <input type="number" id="campo-limite" name="minuti"
+                   th:attr="min=${minutiMinimi}, max=${minutiMassimi}, step=${passoMinuti}"
+                   data-cy="campo-limite">
+        </div>
+        <div>
+            <button type="submit" name="azione" value="IMPOSTA" data-cy="salva-limite">Salva</button>
+        </div>
+    </form>
+
+    <form th:action="@{/impostazioni}" method="get">
+        <input type="hidden" name="conferma" value="rimozione">
+        <button type="submit" data-cy="rimuovi-limite">Rimuovi limite</button>
+    </form>
+
+    <div th:if="${confermaRimozione}">
+        <p>Confermi la rimozione del limite?</p>
+        <form th:action="@{/impostazioni}" method="post">
+            <button type="submit" name="azione" value="RIMUOVI" data-cy="conferma-rimozione">Conferma</button>
+        </form>
+        <form th:action="@{/impostazioni}" method="post">
+            <button type="submit" name="azione" value="ANNULLA" data-cy="annulla-rimozione">Annulla</button>
+        </form>
+    </div>
+</section>
+
+<p><a th:href="@{/home}">Torna alla home</a></p>
+
+<div th:replace="~{fragments/benessere :: benessere}"></div>
+</body>
+</html>

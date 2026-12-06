@@ -1,5 +1,6 @@
 package it.h4h.account;
 
+import it.h4h.bendig.UtilizzoGiornaliero;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,9 +11,10 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 /**
- * Profilo pubblico dell'utente. Composizione 1-1 con {@link ImpostazioniUtente}.
+ * Profilo pubblico dell'utente. Composizione 1-1 con {@link ImpostazioniUtente} e, se presente,
+ * con {@link UtilizzoGiornaliero} (tempo d'uso del giorno, UC-BEN-01).
  *
- * @h4h-trace UC-ACC-01
+ * @h4h-trace UC-ACC-01 UC-BEN-01
  */
 @Entity
 @Table(name = "utente")
@@ -33,6 +35,10 @@ public class Utente {
 
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, optional = false)
     private ImpostazioniUtente impostazioni;
+
+    // Null = utilizzo mai registrato (anche per le righe già presenti).
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    private UtilizzoGiornaliero utilizzo;
 
     protected Utente() {
         // richiesto da JPA
@@ -63,5 +69,13 @@ public class Utente {
 
     public ImpostazioniUtente getImpostazioni() {
         return impostazioni;
+    }
+
+    public UtilizzoGiornaliero getUtilizzo() {
+        return utilizzo;
+    }
+
+    public void setUtilizzo(UtilizzoGiornaliero utilizzo) {
+        this.utilizzo = utilizzo;
     }
 }

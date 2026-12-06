@@ -17,8 +17,10 @@ import org.springframework.security.web.SecurityFilterChain;
  *
  * Il percorso della pubblicazione (UC-CON-01) è accessibile; la presenza della sessione è verificata dal controller.
  * Anche ricerca e profilo (UC-REL-01) sono accessibili; la sessione è verificata dal controller.
+ * Il limite d'uso giornaliero (UC-BEN-01) ha accesso alla pagina impostazioni e all'endpoint di conteggio;
+ * la sessione è verificata dal controller.
  *
- * @h4h-trace UC-ACC-01 UC-ACC-02 REQ-F-ACC-02 UC-CON-01 REQ-F-CON-01 UC-REL-01 REQ-F-REL-05
+ * @h4h-trace UC-ACC-01 UC-ACC-02 REQ-F-ACC-02 UC-CON-01 REQ-F-CON-01 UC-REL-01 REQ-F-REL-05 UC-BEN-01 REQ-F-BEN-01
  */
 @Configuration
 public class SecurityConfig {
@@ -37,7 +39,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/registrazione", "/login", "/home", "/error", "/pubblicazione",
-                        "/ricerca", "/profilo/**").permitAll()
+                        "/ricerca", "/profilo/**", "/impostazioni", "/benessere/minuto").permitAll()
                 .anyRequest().denyAll());
         return http.build();
     }
