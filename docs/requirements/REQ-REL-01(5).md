@@ -1,0 +1,1 @@
+Il sistema **deve** consentire all'utente di trovare il profilo di altri utenti registrati esistenti tramite nickname.
