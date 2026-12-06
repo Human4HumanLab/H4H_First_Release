@@ -3,6 +3,7 @@
 ' Modello del dominio e delle classi applicative coinvolte nell'accesso.
 ' Le firme del contratto di login sono state approvate dal PM il 2026-12-03.
 ' Costruttori e encoder descritti sulla base dei sorgenti e del contratto UC-ACC-02.
+' Le firme del contratto di UC-REL-01 (Fase A) sono allineate al Piano v3 approvato.
 
 hide circle
 hide empty members
@@ -97,6 +98,7 @@ package "Account" {
 
 package "Storage" {
   class UtenteRepository <<repository>> {
+    + findById(id : Long) : Optional<Utente>
     + findByImpostazioni_Email(email : String) : Optional<Utente>
     + existsByImpostazioni_Email(email : String) : boolean
     + existsByNickname(nickname : String) : boolean
@@ -104,6 +106,12 @@ package "Storage" {
   }
   class PostRepository <<repository>> {
     + save(post : Post) : Post
+  }
+  class RelazioneRepository <<repository>> {
+    + existsByOrigineAndDestinazioneAndTipo(origine : Utente, destinazione : Utente, tipo : TipoRelazione) : boolean
+    + findByOrigineAndTipo(origine : Utente, tipo : TipoRelazione) : List<RelazioneUtente>
+    + findByDestinazioneAndTipo(destinazione : Utente, tipo : TipoRelazione) : List<RelazioneUtente>
+    + save(relazione : RelazioneUtente) : RelazioneUtente
   }
 }
 
@@ -124,6 +132,30 @@ package "Contenuti" {
   }
 }
 
+package "Relazioni" {
+  class GestoreRelazioni {
+    - utenteRepository : UtenteRepository
+    - relazioneRepository : RelazioneRepository
+    + GestoreRelazioni(utenteRepository : UtenteRepository, relazioneRepository : RelazioneRepository)
+    + segui(idRichiedente : Long, idTarget : Long) : RelazioneUtente
+    + staSeguendo(idRichiedente : Long, idTarget : Long) : boolean
+    + isBloccatoDa(idRichiedente : Long, idTarget : Long) : boolean
+    + getUtentiSeguiti(idRichiedente : Long) : List<Utente>
+  }
+
+  class RelazioneException <<unchecked exception>> {
+    - motivo : MotivoRelazione
+    + RelazioneException(motivo : MotivoRelazione)
+    + getMotivo() : MotivoRelazione
+  }
+
+  enum MotivoRelazione {
+    TARGET_INESISTENTE
+    UTENTE_BLOCCATO
+    GIA_SEGUITO
+  }
+}
+
 package "Config" {
   class SecurityConfig {
     + passwordEncoder() : PasswordEncoder
@@ -140,6 +172,14 @@ GestoreContenuti ..> Post : crea
 GestoreContenuti ..> PostRepository : save
 PostRepository ..> Post : persiste
 
+GestoreRelazioni ..> UtenteRepository : verifica esistenza
+GestoreRelazioni ..> RelazioneRepository : verifica / salva
+GestoreRelazioni ..> RelazioneUtente : crea / restituisce
+GestoreRelazioni ..> RelazioneException : solleva
+GestoreRelazioni ..> MotivoRelazione
+RelazioneRepository ..> RelazioneUtente : persiste
+RelazioneException --> MotivoRelazione
+
 class GestoreSessione <<singleton>> {
   + getInstance() : GestoreSessione
   + avviaSessione(utente : Utente) : void
@@ -152,7 +192,16 @@ class UtilizzoGiornaliero {
   data
 }
 class RelazioneUtente {
-  tipo : TipoRelazione
+  - idRelazione : Long
+  - tipo : TipoRelazione
+  - origine : Utente
+  - destinazione : Utente
+  + RelazioneUtente() <<protected, JPA>>
+  + RelazioneUtente(tipo : TipoRelazione, origine : Utente, destinazione : Utente)
+  + getIdRelazione() : Long
+  + getTipo() : TipoRelazione
+  + getOrigine() : Utente
+  + getDestinazione() : Utente
 }
 class Post {
   - idPost : Long
@@ -240,6 +289,14 @@ end note
 note bottom of GestoreUtenti
   La firma di autentica e' il contratto approvato di UC-ACC-02.
   In caso di errore solleva LoginException(MotivoLogin).
+end note
+
+note right of GestoreRelazioni
+  Costruttore approvato per UC-REL-01 (Fase A):
+  GestoreRelazioni(UtenteRepository, RelazioneRepository).
+  Non dipende da GestoreSessione.
+  In caso di rifiuto, segui solleva RelazioneException(MotivoRelazione)
+  senza invocare save.
 end note
 
 ' Layout
