@@ -31,7 +31,7 @@
                         return risposta.ok ? risposta.json() : null;
                     })
                     .then(function (dati) {
-                        if (dati && dati.limiteRaggiunto && banner) {
+                        if (dati && dati.limiteRaggiunto) {
                             banner.hidden = false;
                         }
                     })
