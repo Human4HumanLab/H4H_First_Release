@@ -382,3 +382,4 @@ key,run_id,attempt,created,workflow,event,actor,branch,sha,conclusion,url,task_r
 47704919294-1,47704919294,1,2026-12-06T21:36:13Z,CI,push,ThomasGiordano05,main,34b918351708e25d60a2e6e6be2af53b9bbfafac,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47704919294,,,,
 47706664172-1,47706664172,1,2026-12-06T21:53:26Z,CI,push,ThomasGiordano05,main,d6ae8f19e91fbf9b063115f740fc191561bdf180,cancelled,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47706664172,,,,
 47706699048-1,47706699048,1,2026-12-06T21:53:48Z,CI,push,ThomasGiordano05,main,e513dc85e3f73458e24115ccdd09776db178f6d7,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47706699048,,,,
+47707732096-1,47707732096,1,2026-12-06T22:03:55Z,CI,pull_request,ThomasGiordano05,uc-rel-02-smetti-di-seguire,23ba7f799dd602b13967b992cd9c3195a7a58619,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47707732096,,7,15,UC-REL-02
