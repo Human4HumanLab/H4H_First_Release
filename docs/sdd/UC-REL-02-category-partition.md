@@ -17,6 +17,7 @@ Dall'analisi congiunta del caso d'uso **UC-REL-02** (`docs/rad/UC-REL-02.md`, Ve
   - `it.h4h.relazioni.RelazioneException`
   - `it.h4h.relazioni.MotivoRelazione`
   - `it.h4h.account.Utente`
+  - `it.h4h.account.ImpostazioniUtente`
   - `it.h4h.storage.UtenteRepository`
   - `it.h4h.storage.RelazioneRepository`
 - **Unità sotto test:**
@@ -49,8 +50,8 @@ Dall'analisi congiunta del caso d'uso **UC-REL-02** (`docs/rad/UC-REL-02.md`, Ve
 - **Messaggio di errore esatto in caso di fallimento (`docs/rad/UC-REL-02.md` v1.4.0, flusso di errore 2.2):** `"Impossibile completare l'operazione. Riprova"`.
 
 ### Dati di riferimento
-- **Utente richiedente:** `Giuseppe` (`idUtente = 1L`, impostabile tramite `setIdUtente(1L)`)
-- **Utente target:** `Marianna` (`idUtente = 2L`, impostabile tramite `setIdUtente(2L)`)
+- **Utente richiedente:** `Giuseppe` (`idUtente = 1L` impostato sul campo `idUtente` dell'istanza in test, dato che `Utente` non espone `setIdUtente`)
+- **Utente target:** `Marianna` (`idUtente = 2L` impostato sul campo `idUtente` dell'istanza in test, dato che `Utente` non espone `setIdUtente`)
 
 ### Esiti ricorrenti
 - **`ES-OK-NON-RECIPROCA`:** rimozione della relazione `RelazioneUtente` (`Giuseppe -> Marianna`) completata tramite `RelazioneRepository.delete(relazione)`; nessuna invocazione di `delete` su relazioni inverse; ritorno normale (`void`) senza eccezioni.
