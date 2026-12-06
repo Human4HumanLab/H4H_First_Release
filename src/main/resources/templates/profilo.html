@@ -13,7 +13,9 @@
     <p th:text="${profilo.nickname}" data-cy="profilo-nickname">nickname</p>
 
     <div th:if="${mostraSegui}">
-        <button th:if="${staSeguendo}" type="button" disabled data-cy="bottone-segui-gia">Segui già</button>
+        <form th:if="${staSeguendo}" th:action="@{/profilo/{id}/smetti-di-seguire(id=${profilo.idUtente})}" method="post" data-cy="form-unfollow">
+            <button type="submit" data-cy="bottone-unfollow">Segui già</button>
+        </form>
         <form th:unless="${staSeguendo}" th:action="@{/profilo/{id}/segui(id=${profilo.idUtente})}" method="post" data-cy="form-segui">
             <button type="submit" data-cy="bottone-segui">Segui</button>
         </form>
