@@ -3,7 +3,7 @@
 ' Modello del dominio e delle classi applicative coinvolte nell'accesso.
 ' Le firme del contratto di login sono state approvate dal PM il 2026-12-03.
 ' Costruttori e encoder descritti sulla base dei sorgenti e del contratto UC-ACC-02.
-' Le firme del contratto di UC-REL-01 (Fase A) sono allineate al Piano v3 approvato.
+' Le firme del contratto di UC-REL-01 (Fasi A, B e C) sono allineate ai piani approvati (#6, #12).
 
 hide circle
 hide empty members
@@ -100,12 +100,14 @@ package "Storage" {
   class UtenteRepository <<repository>> {
     + findById(id : Long) : Optional<Utente>
     + findByImpostazioni_Email(email : String) : Optional<Utente>
+    + findByNicknameContainingIgnoreCase(query : String) : List<Utente>
     + existsByImpostazioni_Email(email : String) : boolean
     + existsByNickname(nickname : String) : boolean
     + save(utente : Utente) : Utente
   }
   class PostRepository <<repository>> {
     + save(post : Post) : Post
+    + findByAutoreInOrderByDataPubblicazioneAsc(autori : List<Utente>) : List<Post>
   }
   class RelazioneRepository <<repository>> {
     + existsByOrigineAndDestinazioneAndTipo(origine : Utente, destinazione : Utente, tipo : TipoRelazione) : boolean
@@ -121,6 +123,12 @@ package "Accesso" {
     + LoginController(gestoreUtenti : GestoreUtenti)
     + login(email : String, password : String, mantieniAccesso : boolean) : String
   }
+  class HomeController {
+    - gestoreRelazioni : GestoreRelazioni
+    - gestoreContenuti : GestoreContenuti
+    + HomeController(gestoreRelazioni : GestoreRelazioni, gestoreContenuti : GestoreContenuti)
+    + apriHome(model : Model) : String
+  }
   class FormLogin
 }
 
@@ -129,6 +137,7 @@ package "Contenuti" {
     - postRepository : PostRepository
     + GestoreContenuti(postRepository : PostRepository)
     + pubblicaPost(autore : Utente, testo : String, file : MultipartFile) : Post
+    + feedSeguiti(seguiti : List<Utente>) : List<Post>
   }
 }
 
@@ -141,7 +150,10 @@ package "Relazioni" {
     + staSeguendo(idRichiedente : Long, idTarget : Long) : boolean
     + isBloccatoDa(idRichiedente : Long, idTarget : Long) : boolean
     + getUtentiSeguiti(idRichiedente : Long) : List<Utente>
+    + cercaUtenti(idRichiedente : Long, query : String) : List<Utente>
   }
+
+  class RelazioniController <<controller>>
 
   class RelazioneException <<unchecked exception>> {
     - motivo : MotivoRelazione
@@ -167,16 +179,24 @@ PasswordEncoder <|.. BCryptPasswordEncoder
 SecurityConfig ..> BCryptPasswordEncoder : crea bean
 GestoreUtenti ..> PasswordEncoder : matches / encode
 LoginController ..> GestoreSessione : avviaSessione(utente, persistente)
-GestoreContenuti ..> Utente : autore
-GestoreContenuti ..> Post : crea
-GestoreContenuti ..> PostRepository : save
+HomeController ..> GestoreSessione : legge utente in sessione
+HomeController ..> GestoreRelazioni : getUtentiSeguiti
+HomeController ..> GestoreContenuti : feedSeguiti
+GestoreContenuti ..> Utente : autore / seguiti
+GestoreContenuti ..> Post : crea / legge feed
+GestoreContenuti ..> PostRepository : save / feed
 PostRepository ..> Post : persiste
 
-GestoreRelazioni ..> UtenteRepository : verifica esistenza
-GestoreRelazioni ..> RelazioneRepository : verifica / salva
+GestoreRelazioni ..> UtenteRepository : verifica / ricerca utenti
+GestoreRelazioni ..> RelazioneRepository : verifica / salva / filtra
 GestoreRelazioni ..> RelazioneUtente : crea / restituisce
 GestoreRelazioni ..> RelazioneException : solleva
 GestoreRelazioni ..> MotivoRelazione
+RelazioniController ..> GestoreRelazioni : cercaUtenti / segui / stato
+RelazioniController ..> UtenteRepository : lettura profilo
+RelazioniController ..> GestoreSessione : verifica sessione
+RelazioniController ..> RelazioneException : gestisce
+RelazioniController ..> MotivoRelazione
 RelazioneRepository ..> RelazioneUtente : persiste
 RelazioneException --> MotivoRelazione
 
@@ -209,6 +229,8 @@ class Post {
   - dataPubblicazione : LocalDateTime
   - autore : Utente
   - immagine : Immagine
+  + Post() <<protected, JPA>>
+  + Post(autore : Utente, testo : String, immagine : Immagine)
   + getIdPost() : Long
   + getTesto() : String
   + getDataPubblicazione() : LocalDateTime
@@ -260,7 +282,9 @@ Bozza "0..1" *-- "0..1" Immagine
 note "{xor}" as XOR
 XOR .. Immagine
 
-LoginController ..> GestoreUtenti : autentica\nLoginController ..> EsitoLogin : riceve esito\nLoginController ..> GestoreSessione : avvia sessione\n' Autenticazione: il gestore delega la ricerca al repository.
+LoginController ..> GestoreUtenti : autentica
+LoginController ..> EsitoLogin : riceve esito
+' Autenticazione: il gestore delega la ricerca al repository.
 GestoreUtenti ..> UtenteRepository : ricerca account
 GestoreUtenti ..> EsitoLogin : restituisce
 GestoreUtenti ..> LoginException : solleva
@@ -292,11 +316,29 @@ note bottom of GestoreUtenti
 end note
 
 note right of GestoreRelazioni
-  Costruttore approvato per UC-REL-01 (Fase A):
+  Costruttore approvato per UC-REL-01:
   GestoreRelazioni(UtenteRepository, RelazioneRepository).
   Non dipende da GestoreSessione.
   In caso di rifiuto, segui solleva RelazioneException(MotivoRelazione)
   senza invocare save.
+  cercaUtenti(Long, String) cerca tramite
+  UtenteRepository.findByNicknameContainingIgnoreCase(query) ed esclude
+  gli utenti presenti come origine in
+  RelazioneRepository.findByDestinazioneAndTipo(richiedente, BLOCCATO).
+end note
+
+note right of GestoreContenuti
+  Costruttore effettivo: GestoreContenuti(PostRepository).
+  feedSeguiti(List<Utente>) restituisce [] senza invocare
+  PostRepository se seguiti e' vuota; altrimenti chiama
+  PostRepository.findByAutoreInOrderByDataPubblicazioneAsc(seguiti)
+  (ordine cronologico crescente: dal piu' vecchio al piu' recente).
+end note
+
+note bottom of RelazioniController
+  Endpoint UC-REL-01: GET /ricerca, GET /profilo/{id},
+  POST /profilo/{id}/segui. Verifica sessione via GestoreSessione
+  (redirect /login se assente); nasconde Segui sul proprio profilo.
 end note
 
 ' Layout
