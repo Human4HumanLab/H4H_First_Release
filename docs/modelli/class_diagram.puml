@@ -327,6 +327,9 @@ note right of GestoreRelazioni
   target tramite UtenteRepository.findById(Long), rimuove la relazione
   SEGUITO filtrando per destinazione.getIdUtente() e chiama delete(relazione);
   la relazione inversa (destinazione -> origine) resta invariata.
+  Se richiedente o target non esistono, oppure se la relazione SEGUITO
+  verso idTarget non esiste, termina normalmente senza sollevare eccezioni
+  e senza invocare delete.
   In caso di errore del repository solleva RelazioneException(OPERAZIONE_FALLITA).
   In caso di rifiuto, segui solleva RelazioneException(MotivoRelazione)
   senza invocare save.
