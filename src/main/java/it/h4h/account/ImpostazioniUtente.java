@@ -13,8 +13,9 @@ import jakarta.persistence.Table;
  * Dati privati dell'utente: e-mail, password (hash) e ruolo. Parte in composizione 1-1 di {@link Utente}.
  * La password memorizzata è sempre l'hash calcolato da {@link GestoreUtenti}; non è mai esposta da toString.
  * Il flag {@code bannato} è impostato dall'Admin (fuori ambito di UC-ACC-02); il login ne legge solo il valore.
+ * Il limite d'uso giornaliero ({@code limiteGiornaliero}, in minuti) è {@code null} quando non è impostato.
  *
- * @h4h-trace UC-ACC-01 UC-ACC-02 REQ-F-ACC-02
+ * @h4h-trace UC-ACC-01 UC-ACC-02 REQ-F-ACC-02 UC-BEN-01 REQ-F-BEN-01
  */
 @Entity
 @Table(name = "impostazioni_utente")
@@ -37,6 +38,10 @@ public class ImpostazioniUtente {
     // Default false anche per le righe già presenti (ADD COLUMN su database esistenti).
     @Column(nullable = false, columnDefinition = "boolean default false")
     private boolean bannato = false;
+
+    // Null = nessun limite d'uso giornaliero (UC-BEN-01); vale anche per le righe già presenti.
+    @Column(nullable = true)
+    private Integer limiteGiornaliero;
 
     protected ImpostazioniUtente() {
         // richiesto da JPA
@@ -69,5 +74,13 @@ public class ImpostazioniUtente {
 
     public void setBannato(boolean bannato) {
         this.bannato = bannato;
+    }
+
+    public Integer getLimiteGiornaliero() {
+        return limiteGiornaliero;
+    }
+
+    public void setLimiteGiornaliero(Integer limiteGiornaliero) {
+        this.limiteGiornaliero = limiteGiornaliero;
     }
 }

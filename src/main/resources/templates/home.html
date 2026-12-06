@@ -12,6 +12,8 @@
 
 <p><a th:href="@{/pubblicazione}" data-cy="bottone-pubblica">Pubblica</a></p>
 
+<p><a th:href="@{/impostazioni}">Limite d'uso giornaliero</a></p>
+
 <form th:action="@{/ricerca}" method="get" data-cy="form-ricerca">
     <label for="campo-ricerca">Cerca utente per nickname</label>
     <input type="text" id="campo-ricerca" name="q" data-cy="campo-ricerca">
@@ -25,5 +27,7 @@
         <p data-cy="feed-data" th:text="${#temporals.format(post.dataPubblicazione, 'dd/MM/yyyy HH:mm')}">data</p>
     </article>
 </section>
+
+<div th:replace="~{fragments/benessere :: benessere}"></div>
 </body>
 </html>
