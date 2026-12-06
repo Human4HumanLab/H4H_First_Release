@@ -1,7 +1,7 @@
 # Category Partition — UC-REL-02 (Smettere di seguire un utente / Unfollow)
 
 Fonte degli esiti attesi: `docs/rad/UC-REL-02.md` (v1.4.0), `docs/modelli/class_diagram.puml`, `REQ-F-REL-01`, `REQ-F-REL-02`, `REQ-F-REL-03`, `REQ-NF-USA-03` (non il codice implementato).
-Test a livello unit. Mockito solo sui repository (`RelazioneRepository`).
+Test a livello unit. Mockito solo sui repository (`UtenteRepository`, `RelazioneRepository`).
 
 ---
 
@@ -9,18 +9,20 @@ Test a livello unit. Mockito solo sui repository (`RelazioneRepository`).
 
 Dall'analisi congiunta del caso d'uso **UC-REL-02** (`docs/rad/UC-REL-02.md`, Versione 1.4.0, 25/10/2026), dei requisiti collegati (`REQ-F-REL-01`, `REQ-F-REL-02`, `REQ-F-REL-03`, `REQ-NF-USA-03`), del diagramma delle classi (`docs/modelli/class_diagram.puml`) e dell'architettura a tre livelli del sistema:
 
-- **Flusso tra i componenti:** `SchedaProfilo` (*Interface layer*) $\rightarrow$ `GestoreRelazioni` (*Application logic layer*) $\rightarrow$ `RelazioneRepository` (*Storage layer*), operando sull'entità `RelazioneUtente`.
+- **Flusso tra i componenti:** `SchedaProfilo` (*Interface layer*) $\rightarrow$ `GestoreRelazioni` (*Application logic layer*) $\rightarrow$ `UtenteRepository` / `RelazioneRepository` (*Storage layer*), operando sull'entità `RelazioneUtente`.
 - **Unità sotto test:**
   - **Classe:** `GestoreRelazioni` (*Application logic layer*; package `it.h4h.relazioni`)
   - **Metodo:** `public void smettiDiSeguire(Long idRichiedente, Long idTarget)` (`@Transactional`)
   - **Errore di validazione / esecuzione:** `RelazioneException` con `MotivoRelazione.OPERAZIONE_FALLITA` (mappata in `RelazioniController` sul messaggio `"Impossibile completare l'operazione. Riprova"`, come da `docs/rad/UC-REL-02.md` flusso 2.2)
 - **Collaboratori simulati (Mockito):**
+  - **`UtenteRepository`** (*Storage layer*; package `it.h4h.storage`):
+    - Lettura: `findById(Long id)` -> `Optional<Utente>` (risoluzione dell'utente richiedente `idRichiedente` e dell'utente target `idTarget`; se non presenti, il metodo termina senza eccezioni e senza eliminare relazioni)
   - **`RelazioneRepository`** (*Storage layer*; package `it.h4h.storage`):
     - Lettura: `findByOrigineAndTipo(Utente origine, TipoRelazione tipo)` -> `List<RelazioneUtente>` (filtrando in memoria per `getDestinazione().getIdUtente()` uguale all'ID del target)
     - Rimozione: `delete(RelazioneUtente relazione)` -> `void` (ereditato da `JpaRepository`)
     - Configurazione per `ES1` (rimozione completata): `findByOrigineAndTipo` restituisce la lista contenente la relazione `Giuseppe -> Marianna` (`SEGUITO`) e `delete(relazione)` completa senza eccezioni
-    - Configurazione per `ES2` (errore di rete durante la rimozione): `findByOrigineAndTipo` o `delete(relazione)` lancia `DataAccessException` (es. `QueryTimeoutException` / `CannotGetJdbcConnectionException`)
-    - Configurazione per `ES3` (malfunzionamento del database durante la rimozione): `findByOrigineAndTipo` o `delete(relazione)` lancia `DataAccessException` (es. `DataIntegrityViolationException` / `CleanupFailureDataAccessException`)
+    - Configurazione per `ES2` (errore di rete durante la rimozione): `delete(relazione)` lancia `DataAccessException` (es. `QueryTimeoutException` / `CannotGetJdbcConnectionException`)
+    - Configurazione per `ES3` (malfunzionamento del database durante la rimozione): `delete(relazione)` lancia `DataAccessException` (es. `DataIntegrityViolationException` / `CleanupFailureDataAccessException`)
 - **Parametri di Input:**
   - Richiesta di unfollow composta dall'identificativo dell'utente richiedente (`Long idRichiedente`) e dall'identificativo dell'utente target (`Long idTarget`).
 - **Condizioni di Ambiente / Stato del Sistema:**
@@ -42,10 +44,10 @@ Dall'analisi congiunta del caso d'uso **UC-REL-02** (`docs/rad/UC-REL-02.md`, Ve
 - **Utente target:** `Marianna` (`idUtente = 2L`, impostabile tramite `setIdUtente(2L)`)
 
 ### Esiti ricorrenti
-- **`ES-OK-NON-RECIPROCA`:** rimozione della relazione `RelazioneUtente` (`Giuseppe -> Marianna`) completata tramite `RelazioneRepository.delete(relazione)`; nessuna relazione `Marianna -> Giuseppe` presente; ritorno normale (`void`) senza eccezioni.
-- **`ES-OK-RECIPROCA`:** rimozione della relazione `RelazioneUtente` (`Giuseppe -> Marianna`) completata tramite `RelazioneRepository.delete(relazione)`; la relazione inversa `Marianna -> Giuseppe` resta invariata; ritorno normale (`void`) senza eccezioni.
-- **`ES-ERR-NON-RECIPROCA`:** operazione annullata a fronte dell'errore simulato su `RelazioneRepository`; la relazione `Giuseppe -> Marianna` resta invariata, nessuna relazione `Marianna -> Giuseppe` presente; viene sollevata `RelazioneException` con `getMotivo() == MotivoRelazione.OPERAZIONE_FALLITA` (associata al messaggio `"Impossibile completare l'operazione. Riprova"`).
-- **`ES-ERR-RECIPROCA`:** operazione annullata a fronte dell'errore simulato su `RelazioneRepository`; sia la relazione `Giuseppe -> Marianna` sia la relazione `Marianna -> Giuseppe` restano invariate; viene sollevata `RelazioneException` con `getMotivo() == MotivoRelazione.OPERAZIONE_FALLITA` (associata al messaggio `"Impossibile completare l'operazione. Riprova"`).
+- **`ES-OK-NON-RECIPROCA`:** rimozione della relazione `RelazioneUtente` (`Giuseppe -> Marianna`) completata tramite `RelazioneRepository.delete(relazione)`; nessuna invocazione di `delete` su relazioni inverse; ritorno normale (`void`) senza eccezioni.
+- **`ES-OK-RECIPROCA`:** rimozione della relazione `RelazioneUtente` (`Giuseppe -> Marianna`) completata tramite `RelazioneRepository.delete(relazione)`; nessuna invocazione di `delete` sulla relazione inversa `Marianna -> Giuseppe`; ritorno normale (`void`) senza eccezioni.
+- **`ES-ERR-NON-RECIPROCA`:** errore simulato su `RelazioneRepository.delete(relazione)`; viene sollevata `RelazioneException` con `getMotivo() == MotivoRelazione.OPERAZIONE_FALLITA` (associata al messaggio `"Impossibile completare l'operazione. Riprova"`) e nessuna invocazione di `delete` avviene su relazioni inverse (il rollback transazionale su storage reale è fuori ambito del test unit).
+- **`ES-ERR-RECIPROCA`:** errore simulato su `RelazioneRepository.delete(relazione)`; viene sollevata `RelazioneException` con `getMotivo() == MotivoRelazione.OPERAZIONE_FALLITA` (associata al messaggio `"Impossibile completare l'operazione. Riprova"`) e nessuna invocazione di `delete` avviene sulla relazione inversa `Marianna -> Giuseppe` (il rollback transazionale su storage reale è fuori ambito del test unit).
 
 ---
 
@@ -74,14 +76,14 @@ Dall'analisi congiunta del caso d'uso **UC-REL-02** (`docs/rad/UC-REL-02.md`, Ve
 
 ## 4. Casi di Test Generati (Test Frames)
 
-| Frame | Scelte | Test Case | Utente richiedente | Utente target | Relazione iniziale (`RelazioneUtente`) | Configurazione `RelazioneRepository` (Mockito) | Esito atteso |
+| Frame | Scelte | Test Case | Utente richiedente | Utente target | Relazione iniziale (`RelazioneUtente`) | Configurazione Repository (Mockito) | Esito atteso |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TF-01` | `RC1`, `ES1` | `T-REL-02.1` | Giuseppe (`idUtente = 1L`) | Marianna (`idUtente = 2L`) | Attiva `Giuseppe -> Marianna` (`SEGUITO`); assente `Marianna -> Giuseppe` | `when(relazioneRepository.findByOrigineAndTipo(giuseppe, TipoRelazione.SEGUITO)).thenReturn(List.of(relazioneGiuseppeMarianna))` e `doNothing().when(relazioneRepository).delete(relazioneGiuseppeMarianna)` | `ES-OK-NON-RECIPROCA` |
-| `TF-02` | `RC2`, `ES1` | `T-REL-02.2` | Giuseppe (`idUtente = 1L`) | Marianna (`idUtente = 2L`) | Attive `Giuseppe -> Marianna` (`SEGUITO`) e `Marianna -> Giuseppe` (`SEGUITO`) | `when(relazioneRepository.findByOrigineAndTipo(giuseppe, TipoRelazione.SEGUITO)).thenReturn(List.of(relazioneGiuseppeMarianna))` e `doNothing().when(relazioneRepository).delete(relazioneGiuseppeMarianna)` | `ES-OK-RECIPROCA` |
-| `TF-03` | `RC1`, `ES2` | `T-REL-02.3` | Giuseppe (`idUtente = 1L`) | Marianna (`idUtente = 2L`) | Attiva `Giuseppe -> Marianna` (`SEGUITO`); assente `Marianna -> Giuseppe` | `doThrow(new QueryTimeoutException("Errore di rete")).when(relazioneRepository).delete(relazioneGiuseppeMarianna)` (oppure su `findByOrigineAndTipo`) | `ES-ERR-NON-RECIPROCA` |
-| `TF-04` | `RC2`, `ES2` | `T-REL-02.4` | Giuseppe (`idUtente = 1L`) | Marianna (`idUtente = 2L`) | Attive `Giuseppe -> Marianna` (`SEGUITO`) e `Marianna -> Giuseppe` (`SEGUITO`) | `doThrow(new QueryTimeoutException("Errore di rete")).when(relazioneRepository).delete(relazioneGiuseppeMarianna)` (oppure su `findByOrigineAndTipo`) | `ES-ERR-RECIPROCA` |
-| `TF-05` | `RC1`, `ES3` | `T-REL-02.5` | Giuseppe (`idUtente = 1L`) | Marianna (`idUtente = 2L`) | Attiva `Giuseppe -> Marianna` (`SEGUITO`); assente `Marianna -> Giuseppe` | `doThrow(new DataIntegrityViolationException("Errore DB")).when(relazioneRepository).delete(relazioneGiuseppeMarianna)` (oppure su `findByOrigineAndTipo`) | `ES-ERR-NON-RECIPROCA` |
-| `TF-06` | `RC2`, `ES3` | `T-REL-02.6` | Giuseppe (`idUtente = 1L`) | Marianna (`idUtente = 2L`) | Attive `Giuseppe -> Marianna` (`SEGUITO`) e `Marianna -> Giuseppe` (`SEGUITO`) | `doThrow(new DataIntegrityViolationException("Errore DB")).when(relazioneRepository).delete(relazioneGiuseppeMarianna)` (oppure su `findByOrigineAndTipo`) | `ES-ERR-RECIPROCA` |
+| `TF-01` | `RC1`, `ES1` | `T-REL-02.1` | Giuseppe (`idUtente = 1L`) | Marianna (`idUtente = 2L`) | Attiva `Giuseppe -> Marianna` (`SEGUITO`); assente `Marianna -> Giuseppe` | `when(utenteRepository.findById(1L)).thenReturn(Optional.of(giuseppe))`, `when(utenteRepository.findById(2L)).thenReturn(Optional.of(marianna))`, `when(relazioneRepository.findByOrigineAndTipo(giuseppe, TipoRelazione.SEGUITO)).thenReturn(List.of(relazioneGiuseppeMarianna))` e `doNothing().when(relazioneRepository).delete(relazioneGiuseppeMarianna)` | `ES-OK-NON-RECIPROCA` |
+| `TF-02` | `RC2`, `ES1` | `T-REL-02.2` | Giuseppe (`idUtente = 1L`) | Marianna (`idUtente = 2L`) | Attive `Giuseppe -> Marianna` (`SEGUITO`) e `Marianna -> Giuseppe` (`SEGUITO`) | Come `TF-01` | `ES-OK-RECIPROCA` |
+| `TF-03` | `RC1`, `ES2` | `T-REL-02.3` | Giuseppe (`idUtente = 1L`) | Marianna (`idUtente = 2L`) | Attiva `Giuseppe -> Marianna` (`SEGUITO`); assente `Marianna -> Giuseppe` | Come `TF-01` per `findById` e `findByOrigineAndTipo`; `doThrow(new QueryTimeoutException("Errore di rete")).when(relazioneRepository).delete(relazioneGiuseppeMarianna)` | `ES-ERR-NON-RECIPROCA` |
+| `TF-04` | `RC2`, `ES2` | `T-REL-02.4` | Giuseppe (`idUtente = 1L`) | Marianna (`idUtente = 2L`) | Attive `Giuseppe -> Marianna` (`SEGUITO`) e `Marianna -> Giuseppe` (`SEGUITO`) | Come `TF-03` | `ES-ERR-RECIPROCA` |
+| `TF-05` | `RC1`, `ES3` | `T-REL-02.5` | Giuseppe (`idUtente = 1L`) | Marianna (`idUtente = 2L`) | Attiva `Giuseppe -> Marianna` (`SEGUITO`); assente `Marianna -> Giuseppe` | Come `TF-01` per `findById` e `findByOrigineAndTipo`; `doThrow(new DataIntegrityViolationException("Errore DB")).when(relazioneRepository).delete(relazioneGiuseppeMarianna)` | `ES-ERR-NON-RECIPROCA` |
+| `TF-06` | `RC2`, `ES3` | `T-REL-02.6` | Giuseppe (`idUtente = 1L`) | Marianna (`idUtente = 2L`) | Attive `Giuseppe -> Marianna` (`SEGUITO`) e `Marianna -> Giuseppe` (`SEGUITO`) | Come `TF-05` | `ES-ERR-RECIPROCA` |
 
 ---
 
