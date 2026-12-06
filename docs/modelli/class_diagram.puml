@@ -323,7 +323,8 @@ note right of GestoreRelazioni
   Costruttore approvato per UC-REL-01 e UC-REL-02:
   GestoreRelazioni(UtenteRepository, RelazioneRepository).
   Non dipende da GestoreSessione.
-  smettiDiSeguire(Long idRichiedente, Long idTarget) rimuove la relazione
+  smettiDiSeguire(Long idRichiedente, Long idTarget) risolve richiedente e
+  target tramite UtenteRepository.findById(Long), rimuove la relazione
   SEGUITO filtrando per destinazione.getIdUtente() e chiama delete(relazione);
   la relazione inversa (destinazione -> origine) resta invariata.
   In caso di errore del repository solleva RelazioneException(OPERAZIONE_FALLITA).
