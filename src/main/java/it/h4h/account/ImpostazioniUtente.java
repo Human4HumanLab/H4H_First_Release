@@ -40,7 +40,7 @@ public class ImpostazioniUtente {
     private boolean bannato = false;
 
     // Null = nessun limite d'uso giornaliero (UC-BEN-01); vale anche per le righe già presenti.
-    @Column(nullable = true)
+    @Column
     private Integer limiteGiornaliero;
 
     protected ImpostazioniUtente() {
