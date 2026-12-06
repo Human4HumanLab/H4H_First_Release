@@ -3,7 +3,7 @@
 ' Modello del dominio e delle classi applicative coinvolte nell'accesso.
 ' Le firme del contratto di login sono state approvate dal PM il 2026-12-03.
 ' Costruttori e encoder descritti sulla base dei sorgenti e del contratto UC-ACC-02.
-' Le firme del contratto di UC-REL-01 (Fasi A, B e C) sono allineate ai piani approvati (#6, #12).
+' Le firme del contratto di UC-REL-01 (Fasi A, B e C) e UC-REL-02 sono allineate ai piani approvati.
 
 hide circle
 hide empty members
@@ -31,19 +31,19 @@ skinparam note {
 
 package "Account" {
   class GestoreUtenti {
-    - utenteRepository : UtenteRepository
-    - passwordEncoder : PasswordEncoder
+- utenteRepository : UtenteRepository
+- passwordEncoder : PasswordEncoder
     + GestoreUtenti(utenteRepository : UtenteRepository, passwordEncoder : PasswordEncoder)
     + autentica(email : String, password : String, mantieniAccesso : boolean) : EsitoLogin
     .. registra(form : FormRegistrazione) : EsitoRegistrazione ..
   }
 
   class Utente {
-    - idUtente : Long
-    - nickname : String
-    - nome : String
-    - cognome : String
-    - impostazioni : ImpostazioniUtente
+- idUtente : Long
+- nickname : String
+- nome : String
+- cognome : String
+- impostazioni : ImpostazioniUtente
     + Utente() <<protected, JPA>>
     + Utente(nickname : String, nome : String, cognome : String, impostazioni : ImpostazioniUtente)
     + getIdUtente() : Long
@@ -54,11 +54,11 @@ package "Account" {
   }
 
   class ImpostazioniUtente {
-    - id : Long
-    - email : String
-    - password : String
-    - ruolo : Ruolo = UTENTE
-    - bannato : boolean = false
+- id : Long
+- email : String
+- password : String
+- ruolo : Ruolo = UTENTE
+- bannato : boolean = false
     + ImpostazioniUtente() <<protected, JPA>>
     + ImpostazioniUtente(email : String, passwordHash : String)
     + getId() : Long
@@ -70,15 +70,15 @@ package "Account" {
   }
 
   class EsitoLogin {
-    - utente : Utente
-    - persistente : boolean
+- utente : Utente
+- persistente : boolean
     + EsitoLogin(utente : Utente, persistente : boolean)
     + getUtente() : Utente
     + isPersistente() : boolean
   }
 
   class LoginException <<unchecked exception>> {
-    - motivo : MotivoLogin
+- motivo : MotivoLogin
     + LoginException(motivo : MotivoLogin)
     + getMotivo() : MotivoLogin
   }
@@ -114,18 +114,19 @@ package "Storage" {
     + findByOrigineAndTipo(origine : Utente, tipo : TipoRelazione) : List<RelazioneUtente>
     + findByDestinazioneAndTipo(destinazione : Utente, tipo : TipoRelazione) : List<RelazioneUtente>
     + save(relazione : RelazioneUtente) : RelazioneUtente
+    + delete(relazione : RelazioneUtente) : void
   }
 }
 
 package "Accesso" {
   class LoginController {
-    - gestoreUtenti : GestoreUtenti
+- gestoreUtenti : GestoreUtenti
     + LoginController(gestoreUtenti : GestoreUtenti)
     + login(email : String, password : String, mantieniAccesso : boolean) : String
   }
   class HomeController {
-    - gestoreRelazioni : GestoreRelazioni
-    - gestoreContenuti : GestoreContenuti
+- gestoreRelazioni : GestoreRelazioni
+- gestoreContenuti : GestoreContenuti
     + HomeController(gestoreRelazioni : GestoreRelazioni, gestoreContenuti : GestoreContenuti)
     + apriHome(model : Model) : String
   }
@@ -134,7 +135,7 @@ package "Accesso" {
 
 package "Contenuti" {
   class GestoreContenuti <<Facade>> {
-    - postRepository : PostRepository
+- postRepository : PostRepository
     + GestoreContenuti(postRepository : PostRepository)
     + pubblicaPost(autore : Utente, testo : String, file : MultipartFile) : Post
     + feedSeguiti(seguiti : List<Utente>) : List<Post>
@@ -143,10 +144,11 @@ package "Contenuti" {
 
 package "Relazioni" {
   class GestoreRelazioni {
-    - utenteRepository : UtenteRepository
-    - relazioneRepository : RelazioneRepository
+- utenteRepository : UtenteRepository
+- relazioneRepository : RelazioneRepository
     + GestoreRelazioni(utenteRepository : UtenteRepository, relazioneRepository : RelazioneRepository)
     + segui(idRichiedente : Long, idTarget : Long) : RelazioneUtente
+    + smettiDiSeguire(idRichiedente : Long, idTarget : Long) : void
     + staSeguendo(idRichiedente : Long, idTarget : Long) : boolean
     + isBloccatoDa(idRichiedente : Long, idTarget : Long) : boolean
     + getUtentiSeguiti(idRichiedente : Long) : List<Utente>
@@ -156,7 +158,7 @@ package "Relazioni" {
   class RelazioniController <<controller>>
 
   class RelazioneException <<unchecked exception>> {
-    - motivo : MotivoRelazione
+- motivo : MotivoRelazione
     + RelazioneException(motivo : MotivoRelazione)
     + getMotivo() : MotivoRelazione
   }
@@ -165,6 +167,7 @@ package "Relazioni" {
     TARGET_INESISTENTE
     UTENTE_BLOCCATO
     GIA_SEGUITO
+    OPERAZIONE_FALLITA
   }
 }
 
@@ -188,16 +191,16 @@ GestoreContenuti ..> PostRepository : save / feed
 PostRepository ..> Post : persiste
 
 GestoreRelazioni ..> UtenteRepository : verifica / ricerca utenti
-GestoreRelazioni ..> RelazioneRepository : verifica / salva / filtra
-GestoreRelazioni ..> RelazioneUtente : crea / restituisce
+GestoreRelazioni ..> RelazioneRepository : verifica / salva / elimina / filtra
+GestoreRelazioni ..> RelazioneUtente : crea / rimuove / restituisce
 GestoreRelazioni ..> RelazioneException : solleva
 GestoreRelazioni ..> MotivoRelazione
-RelazioniController ..> GestoreRelazioni : cercaUtenti / segui / stato
+RelazioniController ..> GestoreRelazioni : cercaUtenti / segui / smettiDiSeguire / stato
 RelazioniController ..> UtenteRepository : lettura profilo
 RelazioniController ..> GestoreSessione : verifica sessione
 RelazioniController ..> RelazioneException : gestisce
 RelazioniController ..> MotivoRelazione
-RelazioneRepository ..> RelazioneUtente : persiste
+RelazioneRepository ..> RelazioneUtente : persiste / elimina
 RelazioneException --> MotivoRelazione
 
 class GestoreSessione <<singleton>> {
@@ -212,10 +215,10 @@ class UtilizzoGiornaliero {
   data
 }
 class RelazioneUtente {
-  - idRelazione : Long
-  - tipo : TipoRelazione
-  - origine : Utente
-  - destinazione : Utente
+- idRelazione : Long
+- tipo : TipoRelazione
+- origine : Utente
+- destinazione : Utente
   + RelazioneUtente() <<protected, JPA>>
   + RelazioneUtente(tipo : TipoRelazione, origine : Utente, destinazione : Utente)
   + getIdRelazione() : Long
@@ -224,11 +227,11 @@ class RelazioneUtente {
   + getDestinazione() : Utente
 }
 class Post {
-  - idPost : Long
-  - testo : String
-  - dataPubblicazione : LocalDateTime
-  - autore : Utente
-  - immagine : Immagine
+- idPost : Long
+- testo : String
+- dataPubblicazione : LocalDateTime
+- autore : Utente
+- immagine : Immagine
   + Post() <<protected, JPA>>
   + Post(autore : Utente, testo : String, immagine : Immagine)
   + getIdPost() : Long
@@ -243,10 +246,10 @@ class Bozza {
   dataSalvataggio
 }
 class Immagine {
-  - idImmagine : Long
-  - file : byte[]
-  - formato : String
-  - testoAlternativo : String
+- idImmagine : Long
+- file : byte[]
+- formato : String
+- testoAlternativo : String
   + getFile() : byte[]
   + getFormato() : String
   + getTestoAlternativo() : String
@@ -316,9 +319,12 @@ note bottom of GestoreUtenti
 end note
 
 note right of GestoreRelazioni
-  Costruttore approvato per UC-REL-01:
+  Costruttore approvato per UC-REL-01 e UC-REL-02:
   GestoreRelazioni(UtenteRepository, RelazioneRepository).
   Non dipende da GestoreSessione.
+  smettiDiSeguire(Long idRichiedente, Long idTarget) rimuove la relazione
+  SEGUITO filtrando per destinazione.getIdUtente() e chiama delete(relazione);
+  in caso di errore del repository solleva RelazioneException(OPERAZIONE_FALLITA).
   In caso di rifiuto, segui solleva RelazioneException(MotivoRelazione)
   senza invocare save.
   cercaUtenti(Long, String) cerca tramite
@@ -336,9 +342,10 @@ note right of GestoreContenuti
 end note
 
 note bottom of RelazioniController
-  Endpoint UC-REL-01: GET /ricerca, GET /profilo/{id},
-  POST /profilo/{id}/segui. Verifica sessione via GestoreSessione
-  (redirect /login se assente); nasconde Segui sul proprio profilo.
+  Endpoint UC-REL-01 e UC-REL-02: GET /ricerca, GET /profilo/{id},
+  POST /profilo/{id}/segui, POST /profilo/{id}/smetti-di-seguire.
+  Verifica sessione via GestoreSessione (redirect /login se assente);
+  nasconde Segui/Smetti di seguire sul proprio profilo.
 end note
 
 ' Layout
