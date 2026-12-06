@@ -36,3 +36,4 @@ ts,run_id,workflow,role,prompt_id,variant,task_ref,model_configured,model_seen,o
 2026-12-06T07:17:47Z,47621879591,implementa.yml,implementer,PRM-02,A,issue#6,anthropic/claude-haiku-5.5,anthropic/claude-haiku-5.5,failure,success,42,164335,52,27067,1944434,101310,2045796,0.95,24965,0.261,24,0,0.06004497
 2026-12-06T11:04:52Z,47641703469,piano.yml,planner,PRM-01,A,issue#5,anthropic/claude-sonnet-5.5,anthropic/claude-sonnet-5.5,skipped,success,7,62967,14,9845,221698,52574,274286,0.808,25791,0.174,24,0,0.2520828
 2026-12-06T14:47:08Z,47662793695,piano.yml,planner,PRM-01,A,issue#11,anthropic/claude-sonnet-5.5,anthropic/claude-sonnet-5.5,skipped,success,15,38810,12,5753,164771,49137,213920,0.77,25790,,24,0,0.19687359999999998
+2026-12-06T14:56:28Z,47663340469,revisione.yml,reviewer,PRM-04,A,pr#10,anthropic/claude-opus-5.5,anthropic/claude-opus-5.5,success,success,14,137763,26,15409,648497,51641,700164,0.926,27594,0.236,24,0,0.6961884
