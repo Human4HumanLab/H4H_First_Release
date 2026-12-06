@@ -15,6 +15,6 @@
 | UC-REL-01 | implementer | 2 | 6 12 | 111 | 3982133 | 63636 | 0.1175 |
 | UC-REL-01 | planner | 13 | 6 11 12 | 117 | 3269665 | 115844 | 2.6322 |
 | UC-REL-01 | reviewer | 2 | 6 12 | 30 | 1408442 | 30862 | 1.5402 |
-| UC-REL-02 | planner | 2 | 7 | 23 | 627142 | 23416 | 0.5598 |
+| UC-REL-02 | planner | 3 | 7 | 42 | 1186429 | 40245 | 0.9329 |
 
 Costo stimato dal client; il costo reale e' nella pagina Activity di OpenRouter.
