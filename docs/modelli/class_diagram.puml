@@ -47,6 +47,7 @@ package "Account" {
     + Utente() <<protected, JPA>>
     + Utente(nickname : String, nome : String, cognome : String, impostazioni : ImpostazioniUtente)
     + getIdUtente() : Long
+    + setIdUtente(idUtente : Long) : void
     + getNickname() : String
     + getNome() : String
     + getCognome() : String
@@ -324,7 +325,8 @@ note right of GestoreRelazioni
   Non dipende da GestoreSessione.
   smettiDiSeguire(Long idRichiedente, Long idTarget) rimuove la relazione
   SEGUITO filtrando per destinazione.getIdUtente() e chiama delete(relazione);
-  in caso di errore del repository solleva RelazioneException(OPERAZIONE_FALLITA).
+  la relazione inversa (destinazione -> origine) resta invariata.
+  In caso di errore del repository solleva RelazioneException(OPERAZIONE_FALLITA).
   In caso di rifiuto, segui solleva RelazioneException(MotivoRelazione)
   senza invocare save.
   cercaUtenti(Long, String) cerca tramite
