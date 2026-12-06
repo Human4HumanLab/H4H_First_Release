@@ -316,3 +316,4 @@ key,run_id,attempt,created,workflow,event,actor,branch,sha,conclusion,url,task_r
 47672655260-1,47672655260,1,2026-12-06T16:22:39Z,CI,push,Kouros081,main,e6e17def21e6b173baf0a8b6dead4741f6bd63ed,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47672655260,,,,
 47673158300-1,47673158300,1,2026-12-06T16:27:39Z,Agente implementatore,issues,Simone-Unisa,main,5c4921a6de38926fa69026b3eed7cb4906b018cb,skipped,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47673158300,,,,
 47673158379-1,47673158379,1,2026-12-06T16:27:39Z,Agente planner,issues,Simone-Unisa,main,5c4921a6de38926fa69026b3eed7cb4906b018cb,success,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47673158379,issue#5,5,,UC-BEN-01
+47673334034-1,47673334034,1,2026-12-06T16:29:29Z,Agente su richiesta,issue_comment,claude[bot],main,5c4921a6de38926fa69026b3eed7cb4906b018cb,skipped,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47673334034,,,,
