@@ -1,15 +1,24 @@
 # Category Partition — UC-REL-02 (Smettere di seguire un utente / Unfollow)
 
-Fonte degli esiti attesi: `docs/rad/UC-REL-02.md` (v1.4.0), `docs/modelli/class_diagram.puml`, `docs/modelli/component_diagram.puml`, `REQ-F-REL-01`, `REQ-F-REL-02`, `REQ-F-REL-03`, `REQ-NF-USA-03` (non il codice implementato).
+Fonte degli esiti attesi: `docs/rad/UC-REL-02.md` (v1.4.0), `docs/modelli/class_diagram.puml`, `REQ-F-REL-01`, `REQ-F-REL-02`, `REQ-F-REL-03`, `REQ-NF-USA-03` (non il codice implementato).
 Test a livello unit. Mockito solo sui repository (`UtenteRepository`, `RelazioneRepository`).
 
 ---
 
 ## 1. Contesto Architetturale e Riferimenti
 
-Dall'analisi congiunta del caso d'uso **UC-REL-02** (`docs/rad/UC-REL-02.md`, Versione 1.4.0, 25/10/2026), dei requisiti collegati (`REQ-F-REL-01`, `REQ-F-REL-02`, `REQ-F-REL-03`, `REQ-NF-USA-03`), dei modelli architetturali (`docs/modelli/class_diagram.puml`, `docs/modelli/component_diagram.puml`) e dell'architettura a tre livelli del sistema:
+Dall'analisi congiunta del caso d'uso **UC-REL-02** (`docs/rad/UC-REL-02.md`, Versione 1.4.0, 25/10/2026), dei requisiti collegati (`REQ-F-REL-01`, `REQ-F-REL-02`, `REQ-F-REL-03`, `REQ-NF-USA-03`), del diagramma delle classi (`docs/modelli/class_diagram.puml`) e dell'architettura a tre livelli del sistema:
 
 - **Flusso tra i componenti:** `SchedaProfilo` (*Interface layer*) $\rightarrow$ `GestoreRelazioni` (*Application logic layer*) $\rightarrow$ `UtenteRepository` / `RelazioneRepository` (*Storage layer*), operando sull'entità `RelazioneUtente`.
+- **Package Java e tipi di riferimento:**
+  - `it.h4h.relazioni.GestoreRelazioni`
+  - `it.h4h.relazioni.RelazioneUtente`
+  - `it.h4h.relazioni.TipoRelazione`
+  - `it.h4h.relazioni.RelazioneException`
+  - `it.h4h.relazioni.MotivoRelazione`
+  - `it.h4h.account.Utente`
+  - `it.h4h.storage.UtenteRepository`
+  - `it.h4h.storage.RelazioneRepository`
 - **Unità sotto test:**
   - **Classe:** `GestoreRelazioni` (*Application logic layer*; package `it.h4h.relazioni`)
   - **Metodo:** `public void smettiDiSeguire(Long idRichiedente, Long idTarget)` (`@Transactional`)
