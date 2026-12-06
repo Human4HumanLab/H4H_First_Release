@@ -14,11 +14,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * Interfaccia di ricerca utenti e profilo con azione «Segui» (UC-REL-01). Delega a {@link GestoreRelazioni}
- * e reperisce il profilo tramite {@link UtenteRepository}. Richiede un utente in sessione; senza sessione
- * reindirizza al login.
+ * Interfaccia di ricerca utenti e profilo con azioni «Segui» (UC-REL-01) e «Smetti di seguire» (UC-REL-02).
+ * Delega a {@link GestoreRelazioni} e reperisce il profilo tramite {@link UtenteRepository}. Richiede un utente
+ * in sessione; senza sessione reindirizza al login.
  *
- * @h4h-trace UC-REL-01 REQ-F-REL-01 REQ-F-REL-04 REQ-F-REL-05
+ * @h4h-trace UC-REL-01 REQ-F-REL-01 REQ-F-REL-04 REQ-F-REL-05 UC-REL-02 REQ-F-REL-02
  */
 @Controller
 public class RelazioniController {
@@ -91,11 +91,26 @@ public class RelazioniController {
         return PERCORSO_PROFILO + id;
     }
 
+    @PostMapping("/profilo/{id}/smetti-di-seguire")
+    public String smettiDiSeguire(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        Utente richiedente = GestoreSessione.getInstance().getUtenteSessione();
+        if (richiedente == null) {
+            return PERCORSO_LOGIN;
+        }
+        try {
+            gestoreRelazioni.smettiDiSeguire(richiedente.getIdUtente(), id);
+        } catch (RelazioneException errore) {
+            redirectAttributes.addFlashAttribute("messaggioErrore", messaggio(errore.getMotivo()));
+        }
+        return PERCORSO_PROFILO + id;
+    }
+
     static String messaggio(MotivoRelazione motivo) {
         return switch (motivo) {
             case TARGET_INESISTENTE -> "Account non disponibile o eliminato.";
             case UTENTE_BLOCCATO -> "Account non disponibile.";
             case GIA_SEGUITO -> "Segui già questo utente.";
+            case OPERAZIONE_FALLITA -> "Impossibile completare l'operazione. Riprova";
         };
     }
 }
