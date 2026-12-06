@@ -140,3 +140,4 @@ key,created,branch,sha,alert_status,coverage,bugs,vulnerabilities,code_smells,se
 47670695288-1,2026-12-06T16:03:41Z,uc01-ricerca-feed-relazioni,80cf71b3b24c810c4ea9cdcd9eb9ed4c33cd652b,,,0,0,0,0,0.0,94
 47670817717-1,2026-12-06T16:04:53Z,uc01-ricerca-feed-relazioni,80cf71b3b24c810c4ea9cdcd9eb9ed4c33cd652b,,,0,0,0,0,0.0,94
 47672655260-1,2026-12-06T16:22:39Z,main,e6e17def21e6b173baf0a8b6dead4741f6bd63ed,,,0,0,0,0,0.0,94
+47673968537-1,2026-12-06T16:35:29Z,uc-ben-01-limite-giornaliero,a52e2c10ceae8155971a15a2fd3865e0ff5191fd,,,0,0,0,0,0.0,94
