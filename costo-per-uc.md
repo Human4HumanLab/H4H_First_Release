@@ -9,6 +9,7 @@
 | UC-CON-01 | implementer | 2 | 2 | 109 | 3392477 | 62667 | 0.1809 |
 | UC-CON-01 | planner | 2 | 2 | 19 | 618443 | 19873 | 0.5062 |
 | UC-CON-01 | reviewer | 1 | 2 | 15 | 885596 | 22067 | 1.0102 |
+| UC-REL-01 | implementer | 1 | 6 | 42 | 2045796 | 27067 | 0.06 |
 | UC-REL-01 | planner | 8 | 6 | 68 | 2408278 | 88959 | 1.8898 |
 
 Costo stimato dal client; il costo reale e' nella pagina Activity di OpenRouter.
