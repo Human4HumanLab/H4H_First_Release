@@ -21,9 +21,13 @@
 </form>
 
 <section data-cy="feed">
-    <article th:each="post : ${feed}" data-cy="feed-post">
+        <article th:each="post, postStat : ${feed}" data-cy="feed-post">
         <p data-cy="feed-autore" th:text="${post.autore.nickname}">autore</p>
         <p th:if="${post.testo != null}" data-cy="feed-testo" th:text="${post.testo}">testo</p>
+        <img th:if="${post.immagine != null and immaginiFeed != null and postStat.index < #lists.size(immaginiFeed) and immaginiFeed[postStat.index] != null}"
+             th:src="${immaginiFeed[postStat.index]}"
+             th:alt="${post.immagine.testoAlternativo != null ? post.immagine.testoAlternativo : 'Immagine del post'}"
+             data-cy="feed-immagine">
         <p data-cy="feed-data" th:text="${#temporals.format(post.dataPubblicazione, 'dd/MM/yyyy HH:mm')}">data</p>
     </article>
 </section>
