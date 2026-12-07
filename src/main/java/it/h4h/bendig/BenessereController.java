@@ -1,10 +1,11 @@
-package it.h4h.bendig;
+﻿package it.h4h.bendig;
 
 import it.h4h.account.GestoreSessione;
 import it.h4h.account.Utente;
 import it.h4h.storage.UtenteRepository;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
@@ -13,16 +14,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 
-/**
- * Interfaccia del limite d'uso giornaliero (UC-BEN-01): pagina «Impostazioni» e endpoint di conteggio
- * dei minuti usato dallo script del frammento di avviso. Delega a {@link GestoreUtilizzo}.
- * Richiede un utente in sessione: la pagina reindirizza al login, l'endpoint risponde 401.
- * Utente e limite sono sempre ricaricati dal repository tramite l'id dell'utente in sessione.
- *
- * @h4h-trace UC-BEN-01 REQ-F-BEN-01
- */
 @Controller
 public class BenessereController {
 
@@ -52,7 +46,11 @@ public class BenessereController {
     public String apriImpostazioni(
             @RequestParam(name = "conferma", required = false) String conferma,
             Model model) {
-        Optional<Utente> utente = utenteCorrente();
+        Optional
+<
+Utente
+>
+ utente = utenteCorrente();
         if (utente.isEmpty()) {
             return PERCORSO_LOGIN;
         }
@@ -62,32 +60,74 @@ public class BenessereController {
     }
 
     @PostMapping(PERCORSO_IMPOSTAZIONI)
-    public String aggiornaLimite(
+    public Object aggiornaLimite(
             @RequestParam(name = "azione", required = false) String azione,
             @RequestParam(name = "minuti", required = false) String minuti,
+            @RequestHeader(name = "X-Requested-With", required = false) String richiesta,
             Model model) {
-        Optional<Utente> utente = utenteCorrente();
+        boolean asincrona = "XMLHttpRequest".equals(richiesta);
+        Optional
+<
+Utente
+>
+ utente = utenteCorrente();
         if (utente.isEmpty()) {
+            if (asincrona) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(Map.of("success", false, "message", "Sessione non valida."));
+            }
             return PERCORSO_LOGIN;
         }
         AzioneLimite azioneLimite = parseAzione(azione);
         if (azioneLimite == null) {
+            if (asincrona) {
+                return ResponseEntity.badRequest()
+                        .body(Map.of("success", false, "message", "Azione non valida."));
+            }
             return REDIRECT_IMPOSTAZIONI;
         }
         EsitoLimite esito = gestoreUtilizzo.gestisciLimite(utente.get(), azioneLimite, parseMinuti(minuti));
-        popolaModello(utente.get(), model);
         String messaggio = messaggio(esito);
+        boolean errore = esito == EsitoLimite.ERRORE_VALIDAZIONE || esito == EsitoLimite.ERRORE_PERSISTENZA;
+
+        if (asincrona) {
+            Map
+<
+String, Object
+>
+ corpo = new LinkedHashMap
+<
+>
+();
+            corpo.put("success", !errore);
+            corpo.put("message", messaggio != null ? messaggio : "");
+            corpo.put("limite", gestoreUtilizzo.recuperaLimite(utente.get()));
+            HttpStatus stato = errore ? HttpStatus.BAD_REQUEST : HttpStatus.OK;
+            return ResponseEntity.status(stato).body(corpo);
+        }
+
+        popolaModello(utente.get(), model);
         if (messaggio != null) {
             model.addAttribute("messaggioEsito", messaggio);
-            model.addAttribute("esitoErrore", esito == EsitoLimite.ERRORE_VALIDAZIONE
-                    || esito == EsitoLimite.ERRORE_PERSISTENZA);
+            model.addAttribute("esitoErrore", errore);
         }
         return VISTA_IMPOSTAZIONI;
     }
 
     @PostMapping(PERCORSO_MINUTO)
-    public ResponseEntity<Map<String, Boolean>> registraMinuto() {
-        Optional<Utente> utente = utenteCorrente();
+    public ResponseEntity
+<
+Map
+<
+String, Boolean
+>
+>
+ registraMinuto() {
+        Optional
+<
+Utente
+>
+ utente = utenteCorrente();
         if (utente.isEmpty()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
@@ -95,8 +135,11 @@ public class BenessereController {
         return ResponseEntity.ok(Map.of("limiteRaggiunto", raggiunto));
     }
 
-    /** Ricarica l'utente della sessione dal repository; vuoto se la sessione manca o l'utente non esiste più. */
-    private Optional<Utente> utenteCorrente() {
+    private Optional
+<
+Utente
+>
+ utenteCorrente() {
         Utente sessione = GestoreSessione.getInstance().getUtenteSessione();
         if (sessione == null) {
             return Optional.empty();
@@ -122,7 +165,6 @@ public class BenessereController {
         }
     }
 
-    /** Valori non numerici diventano {@code null}, che la validazione di {@link GestoreUtilizzo} rifiuta. */
     private static Integer parseMinuti(String minuti) {
         if (minuti == null || minuti.isBlank()) {
             return null;
@@ -134,7 +176,6 @@ public class BenessereController {
         }
     }
 
-    /** Messaggio per l'esito; {@code null} per l'annullamento, che non mostra alcun messaggio. */
     private static String messaggio(EsitoLimite esito) {
         return switch (esito) {
             case LIMITE_SALVATO -> MESSAGGIO_SALVATO;
