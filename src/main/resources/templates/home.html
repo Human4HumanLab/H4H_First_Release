@@ -1,37 +1,97 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="it">
 <head>
     <meta charset="UTF-8">
-    <title>Home - H4H</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>pausa — Home</title>
+    <link rel="stylesheet" th:href="@{/css/pausa.css}">
 </head>
 <body>
-<h1>Home</h1>
-<p th:if="${nickname != ''}" th:text="'Benvenuto, ' + ${nickname}">Benvenuto</p>
+<header class="pausa-header">
+<a th:href="@{/home}" class="pausa-brand">pausa</a>
+<nav class="pausa-nav" aria-label="Navigazione principale">
+    <a th:href="@{/home}" class="is-active">Home</a>
+    <a th:href="@{/pubblicazione}" data-cy="bottone-pubblica">Crea</a>
+    <a th:href="@{/impostazioni}">Il tuo tempo</a>
+</nav>
+</header>
 
-<p th:if="${messaggioSuccesso != null}" th:text="${messaggioSuccesso}" role="status" data-cy="conferma-pubblicazione">Post pubblicato.</p>
+<main class="pausa-main" th:if="${nickname == ''}">
+    <div class="pausa-grid-2">
+        <section class="pausa-hero-left">
+            <p class="pausa-eyebrow">Il social, al tuo ritmo</p>
+            <h1 class="pausa-title">Più connessioni.<br>Meno rumore.</h1>
+            <p class="pausa-subtitle">Uno spazio per condividere, ritrovarsi e poi tornare alla propria giornata.</p>
+        </section>
 
-<p><a th:href="@{/pubblicazione}" data-cy="bottone-pubblica">Pubblica</a></p>
+        <section>
+            <div class="pausa-box-sage">
+                <h2>Qui il tuo tempo conta.</h2>
+                <ul class="pausa-list-clean">
+                    <li><strong>01</strong> Un feed che ha una fine</li>
+                    <li><strong>02</strong> Nessuna gara di like</li>
+                    <li><strong>03</strong> Notifiche solo quando scegli tu</li>
+                </ul>
+            </div>
 
-<p><a th:href="@{/impostazioni}">Limite d'uso giornaliero</a></p>
+            <a th:href="@{/registrazione}" class="pausa-btn-primary">Crea il tuo account</a>
+            <a th:href="@{/login}" class="pausa-btn-secondary">Hai già un account? Accedi</a>
+            <p class="pausa-caption">Niente scroll infinito. Niente fretta.</p>
+        </section>
+    </div>
+</main>
 
-<form th:action="@{/ricerca}" method="get" data-cy="form-ricerca">
-    <label for="campo-ricerca">Cerca utente per nickname</label>
-    <input type="text" id="campo-ricerca" name="q" data-cy="campo-ricerca">
-    <button type="submit" data-cy="bottone-ricerca">Cerca</button>
-</form>
+<main class="pausa-main pausa-main--personal" th:if="${nickname != ''}">
+    <p th:if="${messaggioSuccesso != null}" th:text="${messaggioSuccesso}"
+       class="pausa-status-banner" role="status" data-cy="conferma-pubblicazione">Post pubblicato.</p>
 
-<section data-cy="feed">
-        <article th:each="post, postStat : ${feed}" data-cy="feed-post">
-        <p data-cy="feed-autore" th:text="${post.autore.nickname}">autore</p>
-        <p th:if="${post.testo != null}" data-cy="feed-testo" th:text="${post.testo}">testo</p>
-        <img th:if="${post.immagine != null and immaginiFeed != null and postStat.index < #lists.size(immaginiFeed) and immaginiFeed[postStat.index] != null}"
-             th:src="${immaginiFeed[postStat.index]}"
-             th:alt="${post.immagine.testoAlternativo != null ? post.immagine.testoAlternativo : 'Immagine del post'}"
-             data-cy="feed-immagine">
-        <p data-cy="feed-data" th:text="${#temporals.format(post.dataPubblicazione, 'dd/MM/yyyy HH:mm')}">data</p>
-    </article>
-</section>
+    <div class="pausa-grid-2 pausa-grid-2--top">
+        <section>
+            <h1 class="pausa-title">Un po’ di mondo,<br>poi il tuo.</h1>
+            <div class="pausa-box-sage">
+                <div class="pausa-time-row">
+                    <span th:text="'Connesso come ' + ${nickname}">Connesso</span>
+                    <a th:href="@{/impostazioni}" class="pausa-time-link">Gestisci &rarr;</a>
+                </div>
+                <div class="pausa-time-bar">
+                    <div class="pausa-time-bar__fill"></div>
+                </div>
+            </div>
+        </section>
 
-<div th:replace="~{fragments/benessere :: benessere}"></div>
+        <section data-cy="feed">
+            <form th:action="@{/ricerca}" method="get" class="pausa-search-form" data-cy="form-ricerca">
+                <label for="campo-ricerca" class="pausa-sr-only">Cerca utente per nickname</label>
+                <input type="text" id="campo-ricerca" name="q" placeholder="Cerca utente per nickname" data-cy="campo-ricerca">
+                <button type="submit" data-cy="bottone-ricerca">Cerca</button>
+            </form>
+
+            <div class="pausa-feed-header">
+                <span class="pausa-eyebrow pausa-eyebrow--muted">Da chi segui</span>
+                <span class="pausa-feed-sort">Più recenti</span>
+            </div>
+
+            <div th:if="${feed != null and !feed.isEmpty()}" class="pausa-feed-list">
+                <article th:each="post, postStat : ${feed}" class="pausa-card" data-cy="feed-post">
+                    <p class="pausa-card__author" data-cy="feed-autore" th:text="${post.autore.nickname}">autore</p>
+                    <p class="pausa-card__date" data-cy="feed-data" th:text="${#temporals.format(post.dataPubblicazione, 'dd/MM/yyyy HH:mm')}">data</p>
+                    <p th:if="${post.testo != null}" data-cy="feed-testo" th:text="${post.testo}">testo</p>
+                    <img th:if="${post.immagine != null and immaginiFeed != null and postStat.index < #lists.size(immaginiFeed) and immaginiFeed[postStat.index] != null}"
+                         th:src="${immaginiFeed[postStat.index]}"
+                         th:alt="${post.immagine.testoAlternativo != null ? post.immagine.testoAlternativo : 'Immagine del post'}"
+                         class="pausa-card__img"
+                         data-cy="feed-immagine">
+                </article>
+            </div>
+
+            <p class="pausa-caption">
+                <strong>Hai letto tutti i nuovi post &rarr;</strong><br>
+                Solo le persone che scegli. Nessun algoritmo.
+            </p>
+        </section>
+    </div>
+</main>
 </body>
 </html>
+
+

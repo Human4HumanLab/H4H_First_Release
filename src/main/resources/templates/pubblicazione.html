@@ -1,29 +1,52 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="it">
 <head>
     <meta charset="UTF-8">
-    <title>Pubblica - H4H</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>pausa — Crea</title>
+    <link rel="stylesheet" th:href="@{/css/pausa.css}">
 </head>
 <body>
-<h1>Pubblica un post</h1>
+<header class="pausa-header">
+    <a th:href="@{/home}" class="pausa-brand">pausa</a>
+    <nav class="pausa-nav" aria-label="Navigazione principale">
+        <a th:href="@{/home}">Home</a>
+        <a th:href="@{/pubblicazione}" class="is-active" data-cy="bottone-pubblica">Crea</a>
+        <a th:href="@{/impostazioni}">Il tuo tempo</a>
+    </nav>
+</header>
 
-<p th:if="${messaggioErrore != null}" th:text="${messaggioErrore}" role="alert" data-cy="errore-pubblicazione">Errore</p>
+<main class="pausa-main">
+    <div class="pausa-create-wrap">
+        <div class="pausa-create-header">
+            <p class="pausa-eyebrow">Condividi con calma</p>
+            <h1 class="pausa-title">Scrivi un pensiero.</h1>
+            <p class="pausa-subtitle">Nessuna corsa, nessuna vetrina. Solo ciò che vuoi condividere oggi.</p>
+        </div>
 
-<form th:object="${form}" th:action="@{/pubblicazione}" method="post" enctype="multipart/form-data" data-cy="form-pubblicazione">
-    <div>
-        <label for="testo">Testo</label>
-        <textarea th:field="*{testo}" rows="4" data-cy="campo-testo"></textarea>
-    </div>
-    <div>
-        <label for="file">Immagine (facoltativa): formato JPG o PNG, dimensione massima 5 MB</label>
-        <input type="file" id="file" name="file" accept="image/jpeg,image/png" data-cy="campo-file">
-    </div>
-    <div>
-        <button type="submit" data-cy="invia-pubblicazione">Invio</button>
-        <a th:href="@{/home}">Annulla</a>
-    </div>
-</form>
+        <p th:if="${messaggioErrore != null}" th:text="${messaggioErrore}"
+           class="pausa-auth-alert" role="alert" data-cy="messaggio-errore">Errore pubblicazione</p>
 
-<div th:replace="~{fragments/benessere :: benessere}"></div>
+        <form th:object="${form}" th:action="@{/pubblicazione}" method="post" enctype="multipart/form-data"
+              class="pausa-create-card" data-cy="form-pubblicazione">
+            <div class="pausa-create-field">
+                <label for="testo">Testo</label>
+                <textarea id="testo" name="testo" placeholder="Cosa hai in mente?"
+                          th:text="*{testo}" data-cy="campo-testo"></textarea>
+            </div>
+
+            <div class="pausa-create-field">
+                <label for="file">Immagine opzionale (JPG o PNG, max 5 MB)</label>
+                <input type="file" id="file" name="file" accept="image/jpeg,image/png"
+                       class="pausa-create-file" data-cy="campo-file">
+            </div>
+
+            <div class="pausa-create-actions">
+                <a th:href="@{/home}" class="pausa-create-cancel">Annulla</a>
+                <button type="submit" class="pausa-create-submit" data-cy="bottone-invia-post">Pubblica</button>
+            </div>
+        </form>
+    </div>
+</main>
 </body>
 </html>

@@ -1,44 +1,75 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="it">
 <head>
     <meta charset="UTF-8">
-    <title>Registrazione - H4H</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>pausa — Crea il tuo account</title>
+    <link rel="stylesheet" th:href="@{/css/pausa.css}">
 </head>
 <body>
-<h1>Registrati</h1>
+<header class="pausa-header">
+    <a th:href="@{/home}" class="pausa-brand">pausa</a>
+    <nav class="pausa-nav" aria-label="Navigazione secondaria">
+        <a th:href="@{/home}">&larr; Indietro</a>
+    </nav>
+</header>
 
-<p th:if="${messaggioSuccesso != null}" th:text="${messaggioSuccesso}">Registrazione completata</p>
+<main class="pausa-auth-main">
+    <div class="pausa-auth-grid">
+        <section class="pausa-hero-left">
+            <h1 class="pausa-title">Facciamo spazio<br>a ciò che conta.</h1>
+            <p class="pausa-subtitle">Crea il tuo profilo. Bastano poche informazioni.</p>
+        </section>
 
-<form th:if="${messaggioSuccesso == null}" th:object="${form}" th:action="@{/registrazione}" method="post">
-    <div>
-        <label for="nome">Nome</label>
-        <input type="text" id="nome" name="nome" th:value="*{nome}">
-        <span th:if="${form.errori.containsKey('nome')}" th:text="${form.errori['nome']}">errore</span>
+        <section>
+            <div th:if="${messaggioSuccesso != null}" class="pausa-auth-success">
+                <p th:text="${messaggioSuccesso}">Registrazione completata</p>
+                <div class="pausa-auth-links">
+                    <a th:href="@{/login}">Vai al login</a>
+                    <a th:href="@{/home}">Torna alla home</a>
+                </div>
+            </div>
+
+            <form th:if="${messaggioSuccesso == null}" th:object="${form}" th:action="@{/registrazione}" method="post" class="pausa-auth-form">
+                <div class="pausa-auth-field">
+                    <label for="nome">Nome</label>
+                    <input type="text" id="nome" name="nome" placeholder="Giulia" th:value="*{nome}">
+                    <span class="pausa-auth-error" th:if="${form.errori.containsKey('nome')}" th:text="${form.errori['nome']}">errore</span>
+                </div>
+
+                <div class="pausa-auth-field">
+                    <label for="cognome">Cognome</label>
+                    <input type="text" id="cognome" name="cognome" placeholder="Rossi" th:value="*{cognome}">
+                    <span class="pausa-auth-error" th:if="${form.errori.containsKey('cognome')}" th:text="${form.errori['cognome']}">errore</span>
+                </div>
+
+                <div class="pausa-auth-field">
+                    <label for="nickname">Nickname</label>
+                    <input type="text" id="nickname" name="nickname" placeholder="giulia.rossi" th:value="*{nickname}">
+                    <span class="pausa-auth-error" th:if="${form.errori.containsKey('nickname')}" th:text="${form.errori['nickname']}">errore</span>
+                </div>
+
+                <div class="pausa-auth-field">
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email" name="email" placeholder="giulia.rossi@example.com" th:value="*{email}">
+                    <span class="pausa-auth-error" th:if="${form.errori.containsKey('email')}" th:text="${form.errori['email']}">errore</span>
+                </div>
+
+                <div class="pausa-auth-field">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Almeno 8 caratteri">
+                    <span class="pausa-auth-error" th:if="${form.errori.containsKey('password')}" th:text="${form.errori['password']}">errore</span>
+                </div>
+
+                <button type="submit" class="pausa-auth-submit">Crea account</button>
+
+                <div class="pausa-auth-links">
+                    <a th:href="@{/login}">Hai già un account? Accedi</a>
+                    <a th:href="@{/}">Annulla</a>
+                </div>
+            </form>
+        </section>
     </div>
-    <div>
-        <label for="cognome">Cognome</label>
-        <input type="text" id="cognome" name="cognome" th:value="*{cognome}">
-        <span th:if="${form.errori.containsKey('cognome')}" th:text="${form.errori['cognome']}">errore</span>
-    </div>
-    <div>
-        <label for="nickname">Nickname</label>
-        <input type="text" id="nickname" name="nickname" th:value="*{nickname}">
-        <span th:if="${form.errori.containsKey('nickname')}" th:text="${form.errori['nickname']}">errore</span>
-    </div>
-    <div>
-        <label for="email">E-mail</label>
-        <input type="email" id="email" name="email" th:value="*{email}">
-        <span th:if="${form.errori.containsKey('email')}" th:text="${form.errori['email']}">errore</span>
-    </div>
-    <div>
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password">
-        <span th:if="${form.errori.containsKey('password')}" th:text="${form.errori['password']}">errore</span>
-    </div>
-    <div>
-        <button type="submit">Crea Account</button>
-        <a th:href="@{/}">Annulla</a>
-    </div>
-</form>
+</main>
 </body>
 </html>

@@ -1,4 +1,4 @@
-package it.h4h.config;
+﻿package it.h4h.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -38,9 +38,10 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/registrazione", "/login", "/home", "/error", "/pubblicazione",
+                .requestMatchers("/css/**", "/registrazione", "/login", "/home", "/error", "/pubblicazione",
                         "/ricerca", "/profilo/**", "/impostazioni", "/benessere/minuto").permitAll()
                 .anyRequest().denyAll());
         return http.build();
     }
 }
+

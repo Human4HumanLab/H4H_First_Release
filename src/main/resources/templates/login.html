@@ -1,31 +1,45 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="it">
 <head>
     <meta charset="UTF-8">
-    <title>Accesso - H4H</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>pausa — Accedi</title>
+    <link rel="stylesheet" th:href="@{/css/pausa.css}">
 </head>
 <body>
-<h1>Accedi</h1>
+<header class="pausa-header">
+    <a th:href="@{/home}" class="pausa-brand">pausa</a>
+    <nav class="pausa-nav" aria-label="Navigazione secondaria">
+        <a th:href="@{/home}">&larr; Indietro</a>
+    </nav>
+</header>
 
-<p th:if="${messaggioErrore != null}" th:text="${messaggioErrore}">Errore di accesso</p>
+<main class="pausa-auth-main">
+    <div class="pausa-auth-grid">
+        <section class="pausa-hero-left">
+            <h1 class="pausa-title">Bentornata,<br>con calma.</h1>
+            <p class="pausa-subtitle">Le tue connessioni sono qui. Senza urgenza.</p>
+        </section>
 
-<form th:object="${form}" th:action="@{/login}" method="post">
-    <div>
-        <label for="email">E-mail</label>
-        <input type="email" id="email" name="email" th:value="*{email}">
+        <section>
+            <form th:object="${form}" th:action="@{/login}" method="post" class="pausa-auth-form">
+                <div th:if="${messaggioErrore != null}" th:text="${messaggioErrore}" class="pausa-auth-alert" role="alert" data-cy="messaggio-errore">Errore di accesso</div>
+
+                <div class="pausa-auth-field">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="giulia.rossi@example.com" th:value="*{email}">
+                </div>
+
+                <div class="pausa-auth-field">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Inserisci la password">
+                </div>
+
+                <button type="submit" class="pausa-auth-submit">Accedi</button>
+                <a th:href="@{/registrazione}" class="pausa-auth-secondary-btn">Crea un account</a>
+            </form>
+        </section>
     </div>
-    <div>
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password">
-    </div>
-    <div>
-        <label for="mantieniAccesso">Mantieni accesso</label>
-        <input type="checkbox" id="mantieniAccesso" name="mantieniAccesso" value="true">
-    </div>
-    <div>
-        <button type="submit">Accedi</button>
-        <a th:href="@{/}">Annulla</a>
-    </div>
-</form>
+</main>
 </body>
 </html>
