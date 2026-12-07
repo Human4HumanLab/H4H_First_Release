@@ -394,3 +394,4 @@ key,run_id,attempt,created,workflow,event,actor,branch,sha,conclusion,url,task_r
 47865101092-1,47865101092,1,2026-12-07T16:19:58Z,CI,push,Maik-13,main,9cdc6d631758d7adc99111326ba7b0838a8057c2,success,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47865101092,,,,
 47888352209-1,47888352209,1,2026-12-07T18:14:54Z,CI,push,ThomasGiordano05,main,9cd50e0289c5365d3c978baeb1bcebd255ffec63,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47888352209,,,,
 47904905806-1,47904905806,1,2026-12-07T19:53:56Z,CI,push,ThomasGiordano05,main,dd243a55073110f6d15f56dc78a58a03dd71243e,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47904905806,,,,
+47905049242-1,47905049242,1,2026-12-07T19:54:33Z,CI,pull_request,ThomasGiordano05,develop/correzioni-controller-model,ea118dd6ce91a718347d26c41d07ddba06fff559,failure,https://github.com/Human4HumanLab/H4H_First_Release/actions/runs/47905049242,,,,
