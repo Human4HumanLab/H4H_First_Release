@@ -145,7 +145,7 @@ public class GestoreUtenti {
     }
 
     private static void validaPassword(FormRegistrazione form, String password) {
-        if (password == null || password.trim().isEmpty()) {
+        if (password == null || password.isBlank()) {
             form.aggiungiErrore("password", CAMPO_OBBLIGATORIO);
         } else if (!passwordConforme(password)) {
             form.aggiungiErrore("password", PASSWORD_NON_CONFORME);
