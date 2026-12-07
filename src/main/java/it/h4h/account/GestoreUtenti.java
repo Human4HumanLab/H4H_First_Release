@@ -51,10 +51,10 @@ public class GestoreUtenti {
      */
     @Transactional
     public EsitoRegistrazione registra(FormRegistrazione form) {
-        String nickname = form.getNickname().trim();
-        String nome = form.getNome().trim();
-        String cognome = form.getCognome().trim();
-        String email = form.getEmail().trim().toLowerCase(java.util.Locale.ROOT);
+        String nickname = form.getNickname() == null ? "" : form.getNickname().trim();
+        String nome = form.getNome() == null ? "" : form.getNome().trim();
+        String cognome = form.getCognome() == null ? "" : form.getCognome().trim();
+        String email = form.getEmail() == null ? "" : form.getEmail().trim().toLowerCase(java.util.Locale.ROOT);
         String password = form.getPassword();
 
         validaTesto(form, "nickname", nickname);
@@ -145,7 +145,7 @@ public class GestoreUtenti {
     }
 
     private static void validaPassword(FormRegistrazione form, String password) {
-        if (password == null || password.isEmpty()) {
+        if (password == null || password.trim().isEmpty()) {
             form.aggiungiErrore("password", CAMPO_OBBLIGATORIO);
         } else if (!passwordConforme(password)) {
             form.aggiungiErrore("password", PASSWORD_NON_CONFORME);
