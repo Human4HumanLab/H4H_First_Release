@@ -50,11 +50,12 @@ public class GestoreUtenti {
      * @return esito della registrazione
      */
     @Transactional
-    String nickname = form.getNickname() == null ? "" : form.getNickname().trim();
-    String nome = form.getNome() == null ? "" : form.getNome().trim();
-    String cognome = form.getCognome() == null ? "" : form.getCognome().trim();
-    String email = form.getEmail() == null ? "" : form.getEmail().trim().toLowerCase(java.util.Locale.ROOT);
-    String password = form.getPassword();
+    public EsitoRegistrazione registra(FormRegistrazione form) {
+        String nickname = form.getNickname() == null ? "" : form.getNickname().trim();
+        String nome = form.getNome() == null ? "" : form.getNome().trim();
+        String cognome = form.getCognome() == null ? "" : form.getCognome().trim();
+        String email = form.getEmail() == null ? "" : form.getEmail().trim().toLowerCase(java.util.Locale.ROOT);
+        String password = form.getPassword();
 
         validaTesto(form, "nickname", nickname);
         validaTesto(form, "nome", nome);
