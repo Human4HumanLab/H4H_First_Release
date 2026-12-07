@@ -1,25 +1,24 @@
-package it.h4h.relazioni;
+﻿package it.h4h.relazioni;
 
 import it.h4h.account.GestoreSessione;
 import it.h4h.account.Utente;
 import it.h4h.storage.UtenteRepository;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/**
- * Interfaccia di ricerca utenti e profilo con azioni «Segui» (UC-REL-01) e «Smetti di seguire» (UC-REL-02).
- * Delega a {@link GestoreRelazioni} e reperisce il profilo tramite {@link UtenteRepository}. Richiede un utente
- * in sessione; senza sessione reindirizza al login.
- *
- * @h4h-trace UC-REL-01 UC-REL-02 REQ-F-REL-01 REQ-F-REL-02 REQ-F-REL-03 REQ-F-REL-04 REQ-F-REL-05 REQ-NF-USA-03
- */
 @Controller
 public class RelazioniController {
 
@@ -39,15 +38,47 @@ public class RelazioniController {
     }
 
     @GetMapping(PERCORSO_RICERCA)
-    public String cerca(@RequestParam(name = "q", required = false) String query, Model model) {
+    public Object cerca(
+            @RequestParam(name = "q", required = false) String query,
+            @RequestHeader(name = "X-Requested-With", required = false) String richiesta,
+            Model model) {
+        boolean asincrona = "XMLHttpRequest".equals(richiesta);
         Utente richiedente = GestoreSessione.getInstance().getUtenteSessione();
         if (richiedente == null) {
+            if (asincrona) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(Map.of("success", false, "message", "Sessione non valida."));
+            }
             return PERCORSO_LOGIN;
         }
         String testo = query == null ? "" : query.trim();
-        List<Utente> risultati = testo.isEmpty()
+        List<Utente>
+ risultati = testo.isEmpty()
                 ? List.of()
                 : gestoreRelazioni.cercaUtenti(richiedente.getIdUtente(), testo);
+
+        if (asincrona) {
+            List
+<
+Map<String, Object>
+>
+ elementi = new ArrayList<>
+();
+            for (Utente utente : risultati) {
+                Map<String, Object>
+ elemento = new LinkedHashMap<>
+();
+                elemento.put("id", utente.getIdUtente());
+                elemento.put("nickname", utente.getNickname());
+                elemento.put("url", "/profilo/" + utente.getIdUtente());
+                elementi.add(elemento);
+            }
+            return ResponseEntity.ok(Map.of(
+                    "success", true,
+                    "risultati", elementi
+            ));
+        }
+
         model.addAttribute("query", testo);
         model.addAttribute("risultati", risultati);
         if (!testo.isEmpty() && risultati.isEmpty()) {
@@ -62,7 +93,8 @@ public class RelazioniController {
         if (richiedente == null) {
             return PERCORSO_LOGIN;
         }
-        Optional<Utente> target = utenteRepository.findById(id);
+        Optional<Utente>
+ target = utenteRepository.findById(id);
         if (target.isEmpty()) {
             model.addAttribute("messaggioErrore", messaggio(MotivoRelazione.TARGET_INESISTENTE));
             return VISTA_PROFILO;
@@ -77,30 +109,104 @@ public class RelazioniController {
         return VISTA_PROFILO;
     }
 
-    @PostMapping("/profilo/{id}/segui")
-    public String segui(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    @GetMapping("/ricerca/api")
+    public ResponseEntity<?>
+ cercaUtentiApi(
+            @RequestParam(name = "q", required = false) String query) {
         Utente richiedente = GestoreSessione.getInstance().getUtenteSessione();
         if (richiedente == null) {
-            return PERCORSO_LOGIN;
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of(
+                            "success", false,
+                            "message", "Sessione scaduta. Accedi nuovamente."
+                    ));
+        }
+        String testo = query == null ? "" : query.trim();
+        List
+<
+Map<String, Object>
+>
+ risultati = new ArrayList<>
+();
+        if (!testo.isEmpty()) {
+            for (Utente utente : gestoreRelazioni.cercaUtenti(richiedente.getIdUtente(), testo)) {
+                Map<String, Object>
+ elemento = new LinkedHashMap<>
+();
+                elemento.put("id", utente.getIdUtente());
+                elemento.put("nickname", utente.getNickname());
+                elemento.put("url", "/profilo/" + utente.getIdUtente());
+                risultati.add(elemento);
+            }
+        }
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "risultati", risultati
+        ));
+    }
+
+    @PostMapping("/profilo/{id}/segui")
+    public Object segui(
+            @PathVariable Long id,
+            @RequestHeader(name = "X-Requested-With", required = false) String richiesta,
+            RedirectAttributes redirectAttributes) {
+        boolean asincrona = "XMLHttpRequest".equals(richiesta);
+        Utente richiedente = GestoreSessione.getInstance().getUtenteSessione();
+        if (richiedente == null) {
+            return asincrona
+                    ? ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                            .body(Map.of("success", false, "message", "Sessione scaduta. Accedi nuovamente."))
+                    : PERCORSO_LOGIN;
         }
         try {
             gestoreRelazioni.segui(richiedente.getIdUtente(), id);
+            return asincrona
+                    ? ResponseEntity.ok(Map.of(
+                            "success", true,
+                            "following", true,
+                            "message", "Ora segui questo utente."))
+                    : PERCORSO_PROFILO + id;
         } catch (RelazioneException errore) {
-            redirectAttributes.addFlashAttribute("messaggioErrore", messaggio(errore.getMotivo()));
+            String testo = messaggio(errore.getMotivo());
+            if (asincrona) {
+                return ResponseEntity.status(HttpStatus.CONFLICT)
+                        .body(Map.of("success", false, "message", testo));
+            }
+            redirectAttributes.addFlashAttribute("messaggioErrore", testo);
+            return PERCORSO_PROFILO + id;
         }
-        return PERCORSO_PROFILO + id;
     }
 
     @PostMapping("/profilo/{id}/smetti-di-seguire")
-    public String smettiDiSeguire(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public Object smettiDiSeguire(
+            @PathVariable Long id,
+            @RequestHeader(name = "X-Requested-With", required = false) String richiesta,
+            RedirectAttributes redirectAttributes) {
+        boolean asincrona = "XMLHttpRequest".equals(richiesta);
         Utente richiedente = GestoreSessione.getInstance().getUtenteSessione();
         if (richiedente == null) {
+            if (asincrona) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(Map.of("success", false, "message", "Sessione non valida."));
+            }
             return PERCORSO_LOGIN;
         }
         try {
             gestoreRelazioni.smettiDiSeguire(richiedente.getIdUtente(), id);
+            if (asincrona) {
+                return ResponseEntity.ok(Map.of(
+                        "success", true,
+                        "following", false,
+                        "message", "Hai smesso di seguire questo utente."
+                ));
+            }
         } catch (RelazioneException errore) {
-            redirectAttributes.addFlashAttribute("messaggioErrore", messaggio(errore.getMotivo()));
+            String testo = messaggio(errore.getMotivo());
+            if (asincrona) {
+                return ResponseEntity.status(HttpStatus.CONFLICT)
+                        .body(Map.of("success", false, "message", testo));
+            }
+            redirectAttributes.addFlashAttribute("messaggioErrore", testo);
         }
         return PERCORSO_PROFILO + id;
     }
@@ -114,3 +220,4 @@ public class RelazioniController {
         };
     }
 }
+
