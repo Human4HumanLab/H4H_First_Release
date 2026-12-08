@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="it">
 <head>
     <meta charset="UTF-8">
@@ -7,15 +7,16 @@
     <link rel="stylesheet" th:href="@{/css/stile.css}">
 </head>
 <body>
-<h1>Ricerca utenti</h1>
+<main class="pausa-ricerca-page"><div class="pausa-ricerca-card">
+<h1 class="pausa-ricerca-title">Ricerca utenti</h1>
 
-<form th:action="@{/ricerca}" method="get" data-cy="form-ricerca">
-    <label for="campo-ricerca">Nickname</label>
-    <input type="text" id="campo-ricerca" name="q" th:value="${query}" data-cy="campo-ricerca">
-    <button type="submit" data-cy="bottone-ricerca">Cerca</button>
+<form class="pausa-ricerca-form">
+    <label class="pausa-ricerca-label">Nickname</label>
+    <input type="text" id="campo-ricerca" name="q" th:value="${query}" data-cy="campo-ricerca">>
+    <button class="pausa-ricerca-btn">Cerca</button>
 </form>
 
-<p th:if="${messaggioRicerca != null}" th:text="${messaggioRicerca}" role="status" data-cy="nessun-risultato">Nessun risultato.</p>
+<p class="pausa-ricerca-msg">Nessun risultato.</p>
 
 <ul th:if="${!risultati.isEmpty()}" data-cy="lista-risultati">
     <li th:each="utente : ${risultati}">
@@ -23,9 +24,10 @@
     </li>
 </ul>
 
-<p><a th:href="@{/home}" data-cy="link-home">Home</a></p>
+<p class="pausa-ricerca-msg"><a class="pausa-ricerca-link" th:href="@{/home}">Home</a></p>
     <script th:src="@{/js/pausa-ajax.js}" defer></script>
     <script th:src="@{/js/ricerca.js}" defer></script>
+</div></main>
 </body>
 </html>
 
