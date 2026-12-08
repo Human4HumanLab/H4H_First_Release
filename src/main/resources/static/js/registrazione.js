@@ -20,6 +20,7 @@
             form.prepend(messaggio);
         }
         messaggio.textContent = "";
+        messaggio.hidden = true;
 
         try {
             const risposta = await fetch(form.action, {
@@ -41,6 +42,7 @@
                 return;
             }
 
+            const dettagli = [];
             if (risultato.errors) {
                 Object.entries(risultato.errors).forEach(([campo, errore]) => {
                     const elemento = form.querySelector(`#${campo}`);
@@ -48,12 +50,20 @@
                     if (erroreCampo) {
                         erroreCampo.textContent = errore;
                     }
+                    if (errore) {
+                        dettagli.push(errore);
+                    }
                 });
             }
 
-            messaggio.textContent = risultato.message || "Controlla i dati inseriti.";
+            const testoAlert = dettagli.length > 0
+                ? dettagli.join(" — ")
+                : (risultato.message || "Controlla i dati inseriti.");
+            messaggio.textContent = testoAlert;
+            messaggio.hidden = false;
         } catch {
             messaggio.textContent = "Errore di comunicazione. Riprova.";
+            messaggio.hidden = false;
         } finally {
             if (pulsante) pulsante.disabled = false;
         }

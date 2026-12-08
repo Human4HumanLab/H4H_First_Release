@@ -1,18 +1,20 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>pausa — Home</title>
-    <link rel="stylesheet" th:href="@{/css/pausa.css}">
+    <title>H4H - Home</title>
+    <link rel="icon" type="image/png" sizes="64x64" th:href="@{/images/H4H_logo_noBG.png}">
+    <link rel="stylesheet" th:href="@{/css/stile.css}">
 </head>
 <body>
 <header class="pausa-header">
-<a th:href="@{/home}" class="pausa-brand">pausa</a>
+<a th:href="@{/home}" class="pausa-brand"></a>
 <nav class="pausa-nav" aria-label="Navigazione principale">
     <a th:href="@{/home}" class="is-active">Home</a>
-    <a th:href="@{/pubblicazione}" data-cy="bottone-pubblica">Crea</a>
+    <a th:href="@{/pubblicazione}" data-cy="bottone-pubblica">Pubblica</a>
     <a th:href="@{/impostazioni}">Il tuo tempo</a>
+        <a th:href="@{/admin}">ADMIN</a>
 </nav>
 </header>
 
@@ -93,5 +95,11 @@
 </main>
 </body>
 </html>
+
+
+
+
+
+
 
 

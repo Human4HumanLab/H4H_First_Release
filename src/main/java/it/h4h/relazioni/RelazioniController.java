@@ -1,4 +1,4 @@
-﻿package it.h4h.relazioni;
+package it.h4h.relazioni;
 
 import it.h4h.account.GestoreSessione;
 import it.h4h.account.Utente;
@@ -85,6 +85,15 @@ Map<String, Object>
             model.addAttribute("messaggioRicerca", MESSAGGIO_NESSUN_ACCOUNT);
         }
         return VISTA_RICERCA;
+    }
+
+        @GetMapping("/profilo")
+    public String apriProfiloCorrente() {
+        Utente richiedente = GestoreSessione.getInstance().getUtenteSessione();
+        if (richiedente == null) {
+            return PERCORSO_LOGIN;
+        }
+        return PERCORSO_PROFILO + richiedente.getIdUtente();
     }
 
     @GetMapping("/profilo/{id}")

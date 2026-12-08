@@ -1,4 +1,4 @@
-﻿package it.h4h.accesso;
+package it.h4h.accesso;
 
 import it.h4h.account.EsitoRegistrazione;
 import it.h4h.account.GestoreUtenti;

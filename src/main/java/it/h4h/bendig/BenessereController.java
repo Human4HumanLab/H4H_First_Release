@@ -1,4 +1,4 @@
-﻿package it.h4h.bendig;
+package it.h4h.bendig;
 
 import it.h4h.account.GestoreSessione;
 import it.h4h.account.Utente;
