@@ -1,4 +1,4 @@
-﻿package it.h4h.relazioni;
+package it.h4h.relazioni;
 
 import it.h4h.account.GestoreSessione;
 import it.h4h.account.Utente;

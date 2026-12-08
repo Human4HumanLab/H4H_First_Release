@@ -1,4 +1,4 @@
-﻿document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", () => {
     const form = document.querySelector('[data-cy="form-ricerca"]');
     const campo = document.querySelector('[data-cy="campo-ricerca"]');
     if (!form || !campo) return;

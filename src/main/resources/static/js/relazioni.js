@@ -1,4 +1,4 @@
-﻿document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", () => {
     const moduli = document.querySelectorAll('[data-cy="form-segui"], [data-cy="form-unfollow"]');
 
     moduli.forEach(form => {

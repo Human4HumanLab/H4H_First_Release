@@ -1,4 +1,4 @@
-﻿document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", () => {
     const form = document.querySelector('[data-cy="form-impostazioni"]');
     const campoMinuti = document.querySelector('[data-cy="campo-minuti"]');
     const limiteAttuale = document.querySelector('[data-cy="limite-attuale"]');
