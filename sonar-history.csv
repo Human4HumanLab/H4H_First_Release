@@ -172,3 +172,4 @@ key,created,branch,sha,alert_status,coverage,bugs,vulnerabilities,code_smells,se
 47904905806-1,2026-12-07T19:53:56Z,main,dd243a55073110f6d15f56dc78a58a03dd71243e,ERROR,,4,1,0,0,0.0,1723
 47905049242-1,2026-12-07T19:54:33Z,develop/correzioni-controller-model,ea118dd6ce91a718347d26c41d07ddba06fff559,ERROR,,4,1,0,0,0.0,1723
 48174204790-1,2026-12-08T22:14:32Z,develop/css_adjustament,3751a6c551f730c7d49543927e838b9249d91e88,ERROR,,2,1,0,0,0.0,3146
+48174381673-1,2026-12-08T22:15:29Z,main,5536dbe22ded6a8735f51a94e9cd94c35b393f41,ERROR,,2,1,0,0,0.0,3146
