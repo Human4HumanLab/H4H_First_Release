@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>H4H - Pannello admin</title>
+    <link rel="icon" type="image/png" sizes="64x64" th:href="@{/images/H4H_logo_noBG.png}">
+    <link rel="stylesheet" th:href="@{/css/stile.css}">
+</head>
+<body>
+<header class="pausa-header">
+    <a th:href="@{/home}" class="pausa-brand"></a>
+    <nav class="pausa-nav" aria-label="Navigazione principale">
+        <a th:href="@{/home}">Home</a>
+        <a th:href="@{/pubblicazione}">Pubblica</a>
+        <a th:href="@{/admin}" class="is-active">Pannello Admin</a>
+    </nav>
+</header>
+
+<main class="pausa-main pausa-main--personal" style="max-width: 1240px;">
+    <div th:if="${messaggioEsito != null}" class="pausa-status-banner" role="status">
+        <span th:text="${messaggioEsito}"></span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 260px 1fr; gap: 48px; align-items: start;">
+        <aside>
+            <h1 class="pausa-title" style="font-size: 2.15rem; margin-bottom: 10px;">Gestione contenuti<br>e utenti</h1>
+            <p class="pausa-subtitle" style="font-size: 0.88rem; margin-bottom: 24px;">Gestisci i contenuti della piattaforma e gli utenti.</p>
+
+            <nav style="display: grid; gap: 8px;" aria-label="Sezioni pannello admin">
+                <a href="#elimina-contenuti" style="display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: var(--radius-sm); background-color: var(--bg-sage); color: var(--accent-primary); font-weight: 600; font-size: 0.9rem; text-decoration: none;">
+                    <span>&#128465;</span>
+                    <span>Elimina contenuti</span>
+                </a>
+                <a href="#blocca-utenti" style="display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: var(--radius-sm); color: var(--ink-primary); font-size: 0.9rem; text-decoration: none;">
+                    <span>&#128100;</span>
+                    <span>Blocca utenti</span>
+                </a>
+                <a href="#cronologia-operazioni" style="display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: var(--radius-sm); color: var(--ink-primary); font-size: 0.9rem; text-decoration: none;">
+                    <span>&#128340;</span>
+                    <span>Cronologia operazioni</span>
+                </a>
+            </nav>
+        </aside>
+
+        <section style="display: grid; gap: 22px;">
+            <form id="elimina-contenuti" th:action="@{/admin/elimina-contenuti}" method="post" class="pausa-card" style="padding: 24px 26px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px;">
+                    <div>
+                        <h2 style="font-size: 1.05rem; font-weight: 600; color: var(--ink-primary); margin-bottom: 4px;">&#128465; Elimina contenuti</h2>
+                        <p style="font-size: 0.84rem; color: var(--ink-muted);">Seleziona i contenuti da rimuovere dalla piattaforma.</p>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 200px; gap: 12px; margin-bottom: 18px;">
+                    <input type="text" placeholder="Cerca per titolo, autore o ID..." style="padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background-color: var(--bg-page); font-size: 0.88rem;">
+                    <select style="padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background-color: var(--bg-surface); font-size: 0.88rem;">
+                        <option value="">Tutti i tipi</option>
+                        <option value="Articolo">Articolo</option>
+                        <option value="Post">Post</option>
+                    </select>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 32px 2fr 1fr 1fr 90px 32px; gap: 12px; align-items: center; padding: 10px 8px; border-bottom: 1px solid var(--border-subtle); font-size: 0.78rem; color: var(--ink-muted);">
+                    <span></span>
+                    <span>Contenuto</span>
+                    <span>Autore</span>
+                    <span>Data</span>
+                    <span>Tipo</span>
+                    <span></span>
+                </div>
+
+                <div th:each="c : ${contenuti}" style="display: grid; grid-template-columns: 32px 2fr 1fr 1fr 90px 32px; gap: 12px; align-items: center; padding: 12px 8px; border-bottom: 1px solid var(--border-subtle); font-size: 0.86rem;">
+                    <input type="checkbox" name="ids" th:value="${c.id}" class="chk-contenuto">
+                    <div>
+                        <div style="font-weight: 600; color: var(--ink-primary);" th:text="${c.titolo}">Titolo</div>
+                        <div style="font-size: 0.78rem; color: var(--ink-muted);" th:text="${c.estratto}">Estratto</div>
+                    </div>
+                    <span th:text="${c.autore}">Autore</span>
+                    <span style="font-size: 0.8rem; color: var(--ink-muted);" th:text="${c.data}">Data</span>
+                    <span style="display: inline-block; text-align: center; padding: 3px 10px; border-radius: 999px; background-color: var(--bg-sage); color: var(--accent-primary); font-size: 0.75rem; font-weight: 500;" th:text="${c.tipo}">Tipo</span>
+                    <span style="color: var(--ink-muted); text-align: right;">&#8942;</span>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+                    <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--ink-primary); cursor: pointer;">
+                        <input type="checkbox" onclick="document.querySelectorAll('.chk-contenuto').forEach(el => el.checked = this.checked);">
+                        <span>Seleziona tutti</span>
+                    </label>
+                    <button type="submit" style="padding: 10px 18px; border-radius: var(--radius-sm); border: 1px solid var(--accent-primary); background-color: var(--accent-primary); color: #ffffff; font-size: 0.84rem; font-weight: 500; cursor: pointer;">&#128465; Elimina selezionati</button>
+                </div>
+            </form>
+
+            <form id="blocca-utenti" th:action="@{/admin/blocca-utenti}" method="post" class="pausa-card" style="padding: 24px 26px;">
+                <div style="margin-bottom: 16px;">
+                    <h2 style="font-size: 1.05rem; font-weight: 600; color: var(--ink-primary); margin-bottom: 4px;">&#128100; Blocca utenti</h2>
+                    <p style="font-size: 0.84rem; color: var(--ink-muted);">Impedisci a un utente di accedere e interagire sulla piattaforma.</p>
+                </div>
+
+                <input type="text" placeholder="Cerca utente per nome, email o ID..." style="width: 100%; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background-color: var(--bg-page); font-size: 0.88rem; margin-bottom: 16px;">
+
+                <div style="display: grid; grid-template-columns: 32px 1.4fr 1.5fr 100px 110px 32px; gap: 12px; align-items: center; padding: 10px 8px; border-bottom: 1px solid var(--border-subtle); font-size: 0.78rem; color: var(--ink-muted);">
+                    <span></span>
+                    <span>Utente</span>
+                    <span>Email</span>
+                    <span>Stato</span>
+                    <span>Registrato il</span>
+                    <span></span>
+                </div>
+
+                <div th:each="u : ${utenti}" style="display: grid; grid-template-columns: 32px 1.4fr 1.5fr 100px 110px 32px; gap: 12px; align-items: center; padding: 12px 8px; border-bottom: 1px solid var(--border-subtle); font-size: 0.86rem;">
+                    <input type="checkbox" name="ids" th:value="${u.id}" class="chk-utente">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="width: 28px; height: 28px; border-radius: 999px; background-color: var(--bg-sage); color: var(--accent-primary); font-size: 0.72rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;" th:text="${u.iniziali}">MG</span>
+                        <span style="font-weight: 500;" th:text="${u.nome}">Nome</span>
+                    </div>
+                    <span th:text="${u.email}">email</span>
+                    <span th:text="${u.stato}" th:style="${u.stato == 'Bloccato'} ? 'display: inline-block; text-align: center; padding: 3px 10px; border-radius: 999px; background-color: #fbeae5; color: var(--accent-rust); font-size: 0.75rem; font-weight: 500;' : 'display: inline-block; text-align: center; padding: 3px 10px; border-radius: 999px; background-color: var(--bg-sage); color: var(--accent-primary); font-size: 0.75rem; font-weight: 500;'">Stato</span>
+                    <span style="font-size: 0.8rem; color: var(--ink-muted);" th:text="${u.registratoIl}">Data</span>
+                    <span style="color: var(--ink-muted); text-align: right;">&#8942;</span>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+                    <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--ink-primary); cursor: pointer;">
+                        <input type="checkbox" onclick="document.querySelectorAll('.chk-utente').forEach(el => el.checked = this.checked);">
+                        <span>Seleziona tutti</span>
+                    </label>
+                    <button type="submit" style="padding: 10px 18px; border-radius: var(--radius-sm); border: 1px solid var(--accent-primary); background-color: var(--accent-primary); color: #ffffff; font-size: 0.84rem; font-weight: 500; cursor: pointer;">&#128274; Blocca utenti selezionati</button>
+                </div>
+            </form>
+
+            <div id="cronologia-operazioni" class="pausa-card" style="padding: 20px 26px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;">
+                    <div>
+                        <h2 style="font-size: 1rem; font-weight: 600; color: var(--ink-primary); margin-bottom: 4px;">&#128340; Cronologia operazioni</h2>
+                        <p style="font-size: 0.84rem; color: var(--ink-muted);">Consulta le attività svolte dal pannello amministrativo.</p>
+                    </div>
+                    <a href="#cronologia-operazioni" style="padding: 8px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background-color: var(--bg-surface); color: var(--ink-primary); font-size: 0.82rem; text-decoration: none; white-space: nowrap;">Visualizza cronologia &rarr;</a>
+                </div>
+                <ul th:if="${!#lists.isEmpty(cronologia)}" style="margin-top: 14px; padding-left: 18px; font-size: 0.84rem; color: var(--ink-muted);">
+                    <li th:each="voce : ${cronologia}" th:text="${voce}"></li>
+                </ul>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

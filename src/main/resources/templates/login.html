@@ -1,14 +1,15 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>pausa — Accedi</title>
-    <link rel="stylesheet" th:href="@{/css/pausa.css}">
+    <title>H4H - Accedi</title>
+    <link rel="icon" type="image/png" sizes="64x64" th:href="@{/images/H4H_logo_noBG.png}">
+    <link rel="stylesheet" th:href="@{/css/stile.css}">
 </head>
 <body>
 <header class="pausa-header">
-    <a th:href="@{/home}" class="pausa-brand">pausa</a>
+    <a th:href="@{/home}" class="pausa-brand"></a>
     <nav class="pausa-nav" aria-label="Navigazione secondaria">
         <a th:href="@{/home}">&larr; Indietro</a>
     </nav>
@@ -17,7 +18,7 @@
 <main class="pausa-auth-main">
     <div class="pausa-auth-grid">
         <section class="pausa-hero-left">
-            <h1 class="pausa-title">Bentornata,<br>con calma.</h1>
+            <h1 class="pausa-title">Eccoci, con calma</h1>
             <p class="pausa-subtitle">Le tue connessioni sono qui. Senza urgenza.</p>
         </section>
 
@@ -38,6 +39,7 @@
                 <button type="submit" class="pausa-auth-submit">Accedi</button>
                 <a th:href="@{/registrazione}" class="pausa-auth-secondary-btn">Crea un account</a>
             </form>
+        <div class="pausa-auth-links"><a th:href="@{/recupero-password}" class="pausa-forgot-link">Password dimenticata?</a></div>
         </section>
     </div>
 </main>
@@ -45,4 +47,11 @@
     <script th:src="@{/js/login.js}" defer></script>
 </body>
 </html>
+
+
+
+
+
+
+
 
