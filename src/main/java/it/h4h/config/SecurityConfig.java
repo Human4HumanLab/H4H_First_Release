@@ -39,7 +39,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/css/**", "/js/**", "/images/**", "/registrazione", "/login", "/recupero-password", "/admin", "/admin/**", "/aggiorna-password", "/home", "/error", "/pubblicazione",
-                        "/ricerca", "/profilo/**", "/impostazioni", "/benessere/minuto").permitAll()
+                        "/ricerca", "/profilo/**", "/impostazioni", "/benessere/minuto", "/benessere/stato").permitAll()
                 .anyRequest().denyAll());
         return http.build();
     }
