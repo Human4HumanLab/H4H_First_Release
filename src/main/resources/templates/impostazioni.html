@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="it">
 <head>
     <meta charset="UTF-8">
@@ -32,9 +32,15 @@
             <div class="pausa-box-sage pausa-box-sage--spaced">
                 <h2>Il tuo limite quotidiano</h2>
                 <p class="pausa-sage-sub">Un promemoria gentile, non una gara.</p>
-                <p class="pausa-sage-stat"
-                   th:text="${limite != null ? limite + ' minuti al giorno' : 'Nessun limite impostato'}"
-                   data-cy="limite-attuale">Nessun limite impostato</p>
+                <div class="pausa-sage-stat-row">
+                    <p class="pausa-sage-stat"
+                       th:text="${limite != null ? limite + ' minuti al giorno' : 'Nessun limite impostato'}"
+                       data-cy="limite-attuale">Nessun limite impostato</p>
+                    <a th:if="${limite != null}"
+                       th:href="@{/impostazioni(conferma='rimozione')}"
+                       class="pausa-btn-ghost"
+                       data-cy="bottone-rimuovi-limite">Rimuovi limite</a>
+                </div>
             </div>
         </section>
 
@@ -74,10 +80,7 @@
 
                 <div class="pausa-pref-actions">
                     <button type="submit" name="azione" value="IMPOSTA" class="pausa-auth-submit" data-cy="bottone-salva-limite">Salva limite</button>
-                    <a th:if="${limite != null}"
-                       th:href="@{/impostazioni(conferma='rimozione')}"
-                       class="pausa-btn-ghost"
-                       data-cy="bottone-rimuovi-limite">Rimuovi limite</a>
+                    <button type="submit" name="azione" value="SIMULA_1_MINUTO" class="pausa-btn-ghost" data-cy="bottone-simula-1m">Simula 1 min</button>
                 </div>
             </form>
 
@@ -101,13 +104,6 @@
 </main>
     <script th:src="@{/js/pausa-ajax.js}" defer></script>
     <script th:src="@{/js/benessere.js}" defer></script>
+<footer class="pausa-footer"><p>H4H &copy; 2026 &mdash; Tutti i diritti riservati.</p></footer>
 </body>
 </html>
-
-
-
-
-
-
-
-

@@ -99,7 +99,7 @@ public class GestoreContenuti {
         if ("image/jpeg".equals(tipo) && iniziaCon(bytes, FIRMA_JPG)) {
             return FORMATO_JPG;
         }
-        if ("image/png".equals(tipo) && iniziaCon(bytes, FIRMA_PNG)) {
+        if (("image/png".equals(tipo) || "image/x-png".equals(tipo)) && iniziaCon(bytes, FIRMA_PNG)) {
             return FORMATO_PNG;
         }
         return null;

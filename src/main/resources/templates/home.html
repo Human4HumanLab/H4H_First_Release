@@ -43,6 +43,19 @@
 </main>
 
 <main class="pausa-main pausa-main--personal" th:if="${nickname != ''}">
+            <div class="pausa-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="titolo-fine-tempo" data-cy="popup-fine-tempo" hidden>
+        <div class="pausa-modal-card">
+            <h2 id="titolo-fine-tempo" class="pausa-modal-title">Hai dedicato il tempo giusto per oggi: ora goditi il resto della giornata, ci rivediamo domani!</h2>
+            <div class="pausa-modal-actions">
+                <a th:href="@{/home}" class="pausa-btn-secondary" data-cy="vai-home-fine-tempo">Torna alla Home — se proprio devi</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="pausa-box-sage pausa-box-sage--spaced" role="status" aria-live="polite" data-cy="avviso-limite" hidden>
+        <strong>Promemoria di pausa</strong>
+        <p>Hai raggiunto il tuo limite giornaliero di utilizzo. Prenditi qualche minuto per staccare.</p>
+    </div>
     <p th:if="${messaggioSuccesso != null}" th:text="${messaggioSuccesso}"
        class="pausa-status-banner" role="status" data-cy="conferma-pubblicazione">Post pubblicato.</p>
 
@@ -92,13 +105,8 @@
         </section>
     </div>
 </main>
+<script th:src="@{/js/pausa-ajax.js}" defer></script>
+<script th:src="@{/js/benessere.js}" defer></script>
+<footer class="pausa-footer"><p>H4H &copy; 2026 &mdash; Tutti i diritti riservati.</p></footer>
 </body>
 </html>
-
-
-
-
-
-
-
-

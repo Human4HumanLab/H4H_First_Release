@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="it">
 <head>
     <meta charset="UTF-8">
@@ -10,7 +10,6 @@
 </head>
 <body>
 <header class="pausa-header">
-    <a th:href="@{/home}" class="pausa-brand"></a>
     <nav class="pausa-nav" aria-label="Navigazione principale">
         <a th:href="@{/home}">Home</a>
         <a th:href="@{/pubblicazione}" data-cy="bottone-pubblica">Pubblica</a>
@@ -18,46 +17,53 @@
     </nav>
 </header>
 
-<main class="pausa-main">
+<main class="pausa-profile-wrap">
     <p th:if="${messaggioErrore != null}"
        th:text="${messaggioErrore}"
        class="pausa-auth-alert"
        role="alert"
        data-cy="errore-profilo">Errore</p>
 
-    <div th:if="${profilo != null}" class="pausa-card">
-        <p class="pausa-eyebrow">Eccoci, con calma</p>
-        <h1 class="pausa-title" th:text="${profilo.nickname}" data-cy="profilo-nickname">nickname</h1>
+    <section th:if="${profilo != null}" class="pausa-profile-card">
+        <div class="pausa-profile-header">
+            <div class="pausa-profile-identity">
+                <span class="pausa-profile-avatar" th:text="${#strings.substring(profilo.nickname, 0, 1)}">U</span>
+                <div>
+                    <p class="pausa-eyebrow">Eccoci, con calma</p>
+                    <h1 class="pausa-profile-name" th:text="${profilo.nickname}" data-cy="profilo-nickname">nickname</h1>
+                    <p class="pausa-profile-sub">Profilo membro H4H</p>
+                </div>
+            </div>
 
-        <div th:if="${mostraSegui}" class="pausa-actions-group">
-            <form th:if="${staSeguendo}"
-                  th:action="@{/profilo/{id}/smetti-di-seguire(id=${profilo.idUtente})}"
-                  method="post"
-                  data-cy="form-unfollow">
-                <button type="submit" class="pausa-btn-secondary" data-cy="bottone-unfollow">Segui già</button>
-            </form>
-            <form th:unless="${staSeguendo}"
-                  th:action="@{/profilo/{id}/segui(id=${profilo.idUtente})}"
-                  method="post"
-                  data-cy="form-segui">
-                <button type="submit" class="pausa-btn-primary" data-cy="bottone-segui">Segui</button>
-            </form>
+            <div th:if="${mostraSegui}" class="pausa-profile-actions">
+                <form th:if="${staSeguendo}"
+                      th:action="@{/profilo/{id}/smetti-di-seguire(id=${profilo.idUtente})}"
+                      method="post"
+                      data-cy="form-unfollow">
+                    <button type="submit" class="pausa-btn-secondary" data-cy="bottone-unfollow">Segui già</button>
+                </form>
+                <form th:unless="${staSeguendo}"
+                      th:action="@{/profilo/{id}/segui(id=${profilo.idUtente})}"
+                      method="post"
+                      data-cy="form-segui">
+                    <button type="submit" class="pausa-btn-primary" data-cy="bottone-segui">Segui</button>
+                </form>
+            </div>
         </div>
-    </div>
 
-    <div class="pausa-actions-group">
-        <a th:href="@{/home}" class="pausa-btn-secondary" data-cy="link-home">Home</a>
+        <div class="pausa-profile-footer-bar">
+            <a class="pausa-profile-home-link" th:href="@{/home}">&larr; Torna alla Home</a>
+        </div>
+    </section>
+
+    <div th:if="${profilo == null and messaggioErrore == null}" class="pausa-profile-card">
+        <p class="pausa-profile-sub">Nessun profilo da mostrare.</p>
+        <div class="pausa-profile-footer-bar">
+            <a class="pausa-profile-home-link" th:href="@{/home}">&larr; Torna alla Home</a>
+        </div>
     </div>
 </main>
 
-<script th:src="@{/js/pausa-ajax.js}" defer></script>
-<script th:src="@{/js/relazioni.js}" defer></script>
+<footer class="pausa-footer"><p>H4H &copy; 2026 &mdash; Tutti i diritti riservati.</p></footer>
 </body>
 </html>
-
-
-
-
-
-
-

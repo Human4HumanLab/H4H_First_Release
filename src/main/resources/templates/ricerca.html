@@ -10,31 +10,27 @@
 <main class="pausa-ricerca-page"><div class="pausa-ricerca-card">
 <h1 class="pausa-ricerca-title">Ricerca utenti</h1>
 
-<form class="pausa-ricerca-form">
-    <label class="pausa-ricerca-label">Nickname</label>
-    <input type="text" id="campo-ricerca" name="q" th:value="${query}" data-cy="campo-ricerca">>
-    <button class="pausa-ricerca-btn">Cerca</button>
+<form class="pausa-ricerca-form" th:action="@{/ricerca}" method="get">
+    <label class="pausa-ricerca-label" for="campo-ricerca">Nickname</label>
+    <input type="text" id="campo-ricerca" name="q" th:value="${query}" data-cy="campo-ricerca">
+    <button type="submit" class="pausa-ricerca-btn">Cerca</button>
 </form>
 
-<p class="pausa-ricerca-msg">Nessun risultato.</p>
+<p class="pausa-ricerca-msg" th:if="${messaggioRicerca != null}" th:text="${messaggioRicerca}"></p>
 
-<ul th:if="${!risultati.isEmpty()}" data-cy="lista-risultati">
-    <li th:each="utente : ${risultati}">
+<ul class="pausa-ricerca-list" id="risultati-ricerca" th:if="${risultati != null and !#lists.isEmpty(risultati)}">
+    <li class="pausa-ricerca-item" th:each="utente : ${risultati}">
         <a th:href="@{/profilo/{id}(id=${utente.idUtente})}" th:text="${utente.nickname}" data-cy="risultato-ricerca">nickname</a>
     </li>
 </ul>
+
+<p class="pausa-ricerca-msg" id="nessun-risultato"
+   th:if="${messaggioRicerca == null and (risultati == null or #lists.isEmpty(risultati)) and query != null and !#strings.isEmpty(#strings.trim(query))}">Nessun risultato.</p>
 
 <p class="pausa-ricerca-msg"><a class="pausa-ricerca-link" th:href="@{/home}">Home</a></p>
     <script th:src="@{/js/pausa-ajax.js}" defer></script>
     <script th:src="@{/js/ricerca.js}" defer></script>
 </div></main>
+<footer class="pausa-footer"><p>H4H &copy; 2026 &mdash; Tutti i diritti riservati.</p></footer>
 </body>
 </html>
-
-
-
-
-
-
-
-
