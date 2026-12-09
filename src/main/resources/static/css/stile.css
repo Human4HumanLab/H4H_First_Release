@@ -1235,3 +1235,31 @@ body {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.profilo-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 28, 22, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  padding: 16px;
+}
+.profilo-popup-backdrop[hidden] {
+  display: none;
+}
+.profilo-popup-card {
+  background: #ffffff;
+  color: #18221d;
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 400px;
+  width: 100%;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.24);
+}
+.profilo-popup-azioni {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
